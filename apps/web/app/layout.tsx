@@ -94,7 +94,7 @@ export const metadata: Metadata = {
     template: TITLE_TEMPLATE,
   },
   description:
-    "天灵灵 — 研发团队的 Agent 工作台。把团队和现有的 Coding Agent 放进同一张共享看板。",
+    "天灵灵 — 公司内部的人机协同 Agent 工作台。把有灵、灵犀和同事本地的 Agent 接到同一张共享看板。",
   icons: {
     icon: [{ url: "/favicon.svg", type: "image/svg+xml" }],
     shortcut: ["/favicon.svg"],

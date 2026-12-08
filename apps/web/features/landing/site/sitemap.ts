@@ -192,27 +192,6 @@ export function buildFooterGroups(docsHref: string, nav: NavLabels, isLive: IsLi
         links: [
           { label: nav.documentation, href: docsHref, external: true },
           { label: nav.changelog, href: "/changelog" },
-          { label: nav.useCases, href: "/usecases" },
-          { label: nav.blog, href: "/blog" },
-          { label: nav.download, href: "/download" },
-        ],
-      },
-      {
-        title: nav.company,
-        links: [
-          { label: nav.about, href: "/about" },
-          { label: nav.customers, href: "/customers" },
-          { label: nav.careers, href: "/careers" },
-          { label: nav.press, href: "/press" },
-          { label: nav.contactSales, href: "/contact-sales" },
-        ],
-      },
-      {
-        title: nav.trust,
-        links: [
-          { label: nav.security, href: "/security" },
-          { label: nav.licensing, href: "/licensing" },
-          { label: nav.privacy, href: "/privacy" },
         ],
       },
     ],

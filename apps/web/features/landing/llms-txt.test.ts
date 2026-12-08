@@ -19,7 +19,6 @@ describe("buildLlmsTxt", () => {
     for (const item of dict.faq.items) expect(text).toContain(`### ${item.question}`);
     for (const feature of Object.values(dict.home.features.items)) expect(text).toContain(feature.body);
     expect(text).toMatch(/supports \d+ coding tools/);
-    expect(text).toContain("Using Tianlingling inside your own organization is free");
   });
 
   it("links the docs Markdown and the agent install guide", () => {

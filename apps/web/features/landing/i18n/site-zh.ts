@@ -5,17 +5,17 @@ export const zhSiteCopy: Pick<LandingDict, "site" | "home" | "demo" | "meta"> = 
   demo: zhDemoCopy,
   meta: {
     home: {
-      title: "天灵灵 — 研发团队的 Agent 工作台",
+      title: "天灵灵 — 公司内部的人机协同 Agent 工作台",
       description:
-        "面向研发团队的 Agent 工作台。将 Antigravity、Claude Code、Codex 等 Coding Agent 接入同一张共享看板，后台持续跑开发、Review 与定时巡检，人工把关每一次交付。",
-      ogTitle: "天灵灵 — 研发团队的 Agent 工作台",
+        "公司内部的人机协同 Agent 工作台。把有灵、灵犀和同事本地的 Antigravity、Claude Code、Codex、workbuddy 等 Agent 接到同一张共享看板，后台持续跑定位问题、修 Bug、PR Review 与定时巡检，人工把关每一次交付。",
+      ogTitle: "天灵灵 — 公司内部的人机协同 Agent 工作台",
       ogDescription: "把团队和现有的 Coding Agent 放进同一张共享看板，支持云端与自部署。",
     },
     about: {
       title: "关于我们",
-      description: "了解天灵灵（Multiplexed Information and Computing Agent）：源码可用、面向研发团队的 Agent 工作台。",
+      description: "了解天灵灵：公司内部的人机协同 Agent 工作台。",
       ogTitle: "关于天灵灵",
-      ogDescription: "天灵灵背后的故事，以及我们为什么要打造研发团队的 Agent 工作台。",
+      ogDescription: "天灵灵背后的故事，以及我们为什么要打造公司内部的人机协同 Agent 工作台。",
     },
     changelog: {
       title: "更新日志",
@@ -25,7 +25,7 @@ export const zhSiteCopy: Pick<LandingDict, "site" | "home" | "demo" | "meta"> = 
     },
     contactSales: {
       title: "联系销售",
-      description: "和天灵灵团队聊聊，如何把你们的研发团队与现有 Coding Agent 接入同一个工作台。",
+      description: "和天灵灵团队聊聊，如何把公司内部的 Agent 接入同一个工作台。",
       ogTitle: "联系销售 — 天灵灵",
       ogDescription: "介绍一下你的团队，我们会在三个工作日内回复。",
     },
@@ -78,7 +78,7 @@ export const zhSiteCopy: Pick<LandingDict, "site" | "home" | "demo" | "meta"> = 
       dashboard: "进入工作台",
     },
     footer: {
-      tagline: "研发团队的 Agent 工作台。",
+      tagline: "公司内部的人机协同 Agent 工作台。",
       navigation: "页脚导航",
       language: "语言",
       copyright: "© {year} 天灵灵. 保留所有权利。",
@@ -98,8 +98,8 @@ export const zhSiteCopy: Pick<LandingDict, "site" | "home" | "demo" | "meta"> = 
   },
   home: {
     hero: {
-      headline: "研发团队的 Agent 工作台。",
-      lead: "把团队已经在用的 Antigravity、Claude Code、Codex 等 Agent 接到同一张共享看板。常规修 Bug、PR Review 和定时巡检在后台持续运转，每一步都由人把关验收。",
+      headline: "公司内部的人机协同 Agent 工作台。",
+      lead: "把公司内部已经在用的有灵、灵犀、以及大家本地的 Antigravity、Claude Code、Codex、workbuddy 等 Agent 接到同一张共享看板。常规定位问题、修 Bug、PR Review 和定时巡检、在后台持续运转，每一步都由人把关验收。",
       download: "下载",
       downloadFor: "下载 {os} 版",
       alsoFor: "其他版本：{platforms}",
@@ -128,10 +128,10 @@ export const zhSiteCopy: Pick<LandingDict, "site" | "home" | "demo" | "meta"> = 
     },
     logoWall: { title: "这些公司和高校的人在用天灵灵" },
     features: {
-      title: "为研发团队的 Coding Agent 而生",
+      title: "为公司内部团队的各种 Agent 而生",
       items: {
         runtimes: {
-          title: "跑在你的机器上，也能跑在我们的云上",
+          title: "跑在你自己的电脑上，也能跑在我们公司内部的云服务器上。",
           body: "一条命令接入笔记本或服务器，自动识别 Antigravity、Claude Code、Codex 等编码工具；也可以直接在托管云沙箱里运行。",
           alt: "运行时页面：列出两台机器和天灵灵 Cloud，以及每台上找到的编码工具",
         },
@@ -142,7 +142,7 @@ export const zhSiteCopy: Pick<LandingDict, "site" | "home" | "demo" | "meta"> = 
         },
         chat: {
           title: "在聊天里 @ 智能体",
-          body: "在 Slack、飞书、钉钉、企业微信、Telegram 或微信里都可以。智能体会读完对话、建好任务，然后开工。",
+          body: "在飞书等智能体里对话完，读完对话、建好任务，然后开工。",
           alt: "团队聊天频道：Mia 就导出失败的问题 @ 了 Backend Agent，智能体在频道里回复，附上它新建并正在处理的天灵灵任务链接",
         },
         autopilots: {

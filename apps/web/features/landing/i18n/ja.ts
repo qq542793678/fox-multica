@@ -24,16 +24,6 @@ export function createJaDict(): LandingDict {
             "Multica は、Antigravity、Claude Code、Codex、Amp、CodeBuddy、CodeArts、Copilot、Cursor、DeepSeek Harness、DevEco Code、Devin CLI、Dim、Factory Droid、Grok、Hermes、Kimi、Kiro CLI、MiniMax Code、Muse Code、Oh-My-Pi、OpenClaw、OpenCode、Pi、Qoder、Qoder CN、Qwen Code、QwenPaw、Reasonix、Trae CLI、ZeroClaw、ZCode の 31 種類のコーディングツールに標準対応しています。デーモンが、すでにインストール済みの CLI を自動検出し、それぞれをランタイムとして登録します。ソースコードが公開されているので、独自のバックエンドを追加することもできます。 セルフホストでは、Qoder PAT と Qoder Cloud Agents の既存エージェントを使い、タスク実行用のマネージドリモートランタイムとして Qoder Cloud Agents を設定できます。",
         },
         {
-          question: "セルフホストが必須ですか、それともクラウド版もありますか?",
-          answer:
-            "どちらも可能です。Docker Compose や Kubernetes で自社インフラにセルフホストすることも、当社がホストするクラウド版を使うこともできます。データをどこに置くかは、あなたの選択次第です。",
-        },
-        {
-          question: "Multica は商用利用できますか?",
-          answer:
-            "はい。自社の組織内で Multica を使うのは無料です。公式 Docker イメージを使ってチーム全体のためにセルフホストする場合も同様で、現時点ではイメージに含まれるすべての機能が対象です。商用ライセンスが必要になるのは、ホスティングサービスやマネージドサービスなどとして組織外の人に Multica を提供する場合と、販売・配布する製品に Multica を組み込む場合です。よくあるケースは[ライセンスについて](/licensing)で説明しています。",
-        },
-        {
           question: "エージェントはバックグラウンドで長時間の作業をこなせますか?",
           answer:
             "はい。Multica は、キュー追加・受け取り・実行・完了または失敗まで、作業のライフサイクル全体を管理します。エージェントは詰まったところを先に知らせ、進捗をリアルタイムにストリーミングします。好きなときに覗いてもよいですし、一晩じゅう走らせておくこともできます。",

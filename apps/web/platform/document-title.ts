@@ -13,7 +13,7 @@
  */
 
 /** Root fallback — the title of a page that has nothing more specific to say. */
-export const SITE_TITLE = "天灵灵 — 研发团队的 Agent 工作台";
+export const SITE_TITLE = "天灵灵 — 公司内部的人机协同 Agent 工作台";
 
 /** Appended to every page-specific title. */
 export const TITLE_SUFFIX = " | 天灵灵";

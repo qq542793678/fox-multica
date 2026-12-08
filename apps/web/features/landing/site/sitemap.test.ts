@@ -57,7 +57,7 @@ describe("site map", () => {
     for (const link of internalLinks(navLinks())) {
       expect(isLiveRoute(link.href), `${link.label} → ${link.href}`).toBe(true);
     }
-    expect(buildFooterGroups("/docs", nav).map((group) => group.title)).toEqual([nav.resources, nav.company, nav.trust]);
+    expect(buildFooterGroups("/docs", nav).map((group) => group.title)).toEqual([nav.resources]);
   });
 
   it("drops a footer column once none of its pages are released", () => {

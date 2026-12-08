@@ -18,7 +18,7 @@ export default function manifest(): MetadataRoute.Manifest {
     name: "天灵灵",
     short_name: "天灵灵",
     description:
-      "天灵灵 — 研发团队的 Agent 工作台。分配任务、运行巡检，一起验收每一次交付。",
+      "天灵灵 — 公司内部的人机协同 Agent 工作台。分配任务、运行巡检，一起验收每一次交付。",
     start_url: PWA_START_URL,
     scope: "/",
     display: "standalone",

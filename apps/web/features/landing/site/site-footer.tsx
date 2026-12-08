@@ -6,24 +6,10 @@ import { Globe } from "@multica/ui/icons";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@multica/ui/components/ui/select";
 import { cn } from "@multica/ui/lib/utils";
 import { docsHrefForLocale, localeLabels, locales, useLocale, type Locale } from "../i18n";
-import {
-  DiscordMark,
-  GitHubMark,
-  XMark,
-  discordUrl,
-  githubUrl,
-  twitterUrl,
-} from "../components/shared";
 import { MulticaWordmark } from "@multica/ui/components/common/multica-wordmark";
 import { ATTRIBUTION_HREF, ATTRIBUTION_TEXT } from "@multica/ui/lib/attribution";
 import { Container, SiteTextLink, focusRing } from "./primitives";
 import { buildFooterGroups } from "./sitemap";
-
-const SOCIAL_LINKS = [
-  { label: "GitHub", href: githubUrl, Mark: GitHubMark },
-  { label: "Discord", href: discordUrl, Mark: DiscordMark },
-  { label: "X", href: twitterUrl, Mark: XMark },
-];
 
 const LANGUAGE_ITEMS: { value: Locale; label: string }[] = locales.map((value) => ({ value, label: localeLabels[value] }));
 
@@ -45,24 +31,6 @@ export function SiteFooter() {
           <p className="mt-4 max-w-[18rem] text-site-small text-site-muted">
             {labels.tagline}
           </p>
-          <ul className="mt-6 flex items-center gap-1">
-            {SOCIAL_LINKS.map(({ label, href, Mark }) => (
-              <li key={label}>
-                <Link
-                  href={href}
-                  target="_blank"
-                  rel="noreferrer"
-                  aria-label={label}
-                  className={cn(
-                    "inline-flex size-8 items-center justify-center rounded-site-control text-site-muted transition-colors hover:bg-site-hover hover:text-site-ink",
-                    focusRing,
-                  )}
-                >
-                  <Mark className="size-4" />
-                </Link>
-              </li>
-            ))}
-          </ul>
           <Select
             items={LANGUAGE_ITEMS}
             value={locale}
@@ -127,12 +95,6 @@ export function SiteFooter() {
           ))}
         </nav>
       </Container>
-
-      <div className="overflow-hidden pt-site-section pb-site-section text-center" aria-hidden>
-        <span className="block select-none text-[clamp(4rem,18vw,16rem)] font-semibold leading-none tracking-[0.12em] text-site-ink/15">
-          天灵灵
-        </span>
-      </div>
     </footer>
   );
 }

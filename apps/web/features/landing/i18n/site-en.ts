@@ -5,11 +5,11 @@ export const enSiteCopy: Pick<LandingDict, "site" | "home" | "demo" | "meta"> = 
   demo: enDemoCopy,
   meta: {
     home: {
-      title: "Tianlingling — The Team Workspace for Coding Agents",
+      title: "Tianlingling — The Human–Agent Workspace for Your Company",
       description:
-        "The team workspace for coding agents. Connect Antigravity, Claude Code, Codex, and more to one shared board — run recurring engineering work and review every result.",
-      ogTitle: "Tianlingling — The Team Workspace for Coding Agents",
-      ogDescription: "One shared board for your team and the coding agents you already use. Self-hostable or cloud.",
+        "The human–agent workspace for your company. Bring Youling, Lingxi, and the Antigravity, Claude Code, Codex, and workbuddy agents on everyone’s machines onto one shared board, with every step reviewed by a person.",
+      ogTitle: "Tianlingling — The Human–Agent Workspace for Your Company",
+      ogDescription: "One shared board for your team and the agents you already use, inside the company.",
     },
     about: {
       title: "About",
@@ -81,7 +81,7 @@ export const enSiteCopy: Pick<LandingDict, "site" | "home" | "demo" | "meta"> = 
       dashboard: "Dashboard",
     },
     footer: {
-      tagline: "The team workspace for coding agents.",
+      tagline: "The human–agent workspace for your company.",
       navigation: "Footer",
       language: "Language",
       copyright: "© {year} Tianlingling. All rights reserved.",
@@ -101,8 +101,8 @@ export const enSiteCopy: Pick<LandingDict, "site" | "home" | "demo" | "meta"> = 
   },
   home: {
     hero: {
-      headline: "The team workspace for your coding agents.",
-      lead: "Connect Antigravity, Claude Code, Codex, and more to one shared board. Run bug fixes, PR reviews, and scheduled checks in the background — your team reviews every result.",
+      headline: "The human–agent workspace for your company.",
+      lead: "Bring Youling, Lingxi, and the Antigravity, Claude Code, Codex, and workbuddy agents already on your team’s machines onto one shared board. Routine triage, bug fixes, PR reviews, and scheduled checks keep running in the background — every step reviewed and accepted by a person.",
       download: "Download",
       downloadFor: "Download for {os}",
       alsoFor: "Also for {platforms}",
@@ -131,10 +131,10 @@ export const enSiteCopy: Pick<LandingDict, "site" | "home" | "demo" | "meta"> = 
     },
     logoWall: { title: "Used by people at these companies and universities" },
     features: {
-      title: "Built for engineering teams running coding agents",
+      title: "Built for every kind of agent inside your company",
       items: {
         runtimes: {
-          title: "Runs on your machines, or in our cloud",
+          title: "Runs on your own computer, or on our company cloud servers.",
           body: "Connect a laptop or server with one command — Tianlingling detects Antigravity, Claude Code, Codex, and more. Or run them in managed cloud sandboxes.",
           alt: "The Runtimes page listing two machines and Tianlingling Cloud, with the coding tools found on each",
         },
@@ -145,7 +145,7 @@ export const enSiteCopy: Pick<LandingDict, "site" | "home" | "demo" | "meta"> = 
         },
         chat: {
           title: "Mention an agent in chat",
-          body: "From Slack, Lark, DingTalk, WeCom, Telegram, or WeChat. The agent reads the thread, files the issue, and gets to work.",
+          body: "Talk to it in Lark and other agents: it reads the conversation, files the task, and gets to work.",
           alt: "A team chat channel where Mia mentions Backend Agent about failing exports, and the agent replies in the channel with a link to the Tianlingling issue it filed and is working on",
         },
         autopilots: {
