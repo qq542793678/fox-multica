@@ -148,7 +148,7 @@ type accountEmailPoint struct {
 	Body string
 }
 
-const accountSupportEmail = "bbt_yijiandaifa@bonbonwork.com"
+const accountSupportEmail = "autopost@bonbonwork.com"
 
 // maxListedWorkspaces caps the workspace names an email lists; the rest are
 // summarized as a count.

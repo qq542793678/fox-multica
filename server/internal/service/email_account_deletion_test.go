@@ -23,7 +23,7 @@ func TestAccountDeletionCodeEmailStatesConsequencesBeforeTheCode(t *testing.T) {
 		"1 workspace will be deleted with your account.",
 		"&lt;script&gt;alert(1)&lt;/script&gt;",
 		"Didn't ask to delete your account?",
-		"bbt_yijiandaifa@bonbonwork.com",
+		"autopost@bonbonwork.com",
 		"expires in 10 minutes",
 	} {
 		if !strings.Contains(body, html.EscapeString(want)) && !strings.Contains(body, want) {
