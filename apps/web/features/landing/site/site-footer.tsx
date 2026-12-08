@@ -15,7 +15,7 @@ import {
   twitterUrl,
 } from "../components/shared";
 import { MulticaWordmark } from "@multica/ui/components/common/multica-wordmark";
-import { FooterWordmark } from "./footer-wordmark";
+import { ATTRIBUTION_HREF, ATTRIBUTION_TEXT } from "@multica/ui/lib/attribution";
 import { Container, SiteTextLink, focusRing } from "./primitives";
 import { buildFooterGroups } from "./sitemap";
 
@@ -40,7 +40,7 @@ export function SiteFooter() {
       <Container className="grid gap-site-block pt-site-section lg:grid-cols-[minmax(0,1fr)_minmax(0,3fr)] lg:gap-16">
         <div>
           <Link href="/" aria-label={t.site.header.home} className={cn("inline-flex items-center rounded-sm", focusRing)}>
-              <MulticaWordmark aria-hidden className="h-6 text-site-ink" />
+              <MulticaWordmark aria-hidden className="text-2xl text-site-ink" />
           </Link>
           <p className="mt-4 max-w-[18rem] text-site-small text-site-muted">
             {labels.tagline}
@@ -91,6 +91,16 @@ export function SiteFooter() {
           <p className="mt-4 text-site-small text-site-muted">
             {labels.copyright.replace("{year}", String(new Date().getFullYear()))}
           </p>
+          <p className="mt-2 text-site-small text-site-muted">
+            <a
+              href={ATTRIBUTION_HREF}
+              target="_blank"
+              rel="noreferrer"
+              className={cn("rounded-sm underline-offset-2 hover:text-site-ink hover:underline", focusRing)}
+            >
+              {ATTRIBUTION_TEXT}
+            </a>
+          </p>
         </div>
 
         <nav
@@ -118,7 +128,11 @@ export function SiteFooter() {
         </nav>
       </Container>
 
-      <FooterWordmark className="pt-site-section" label={labels.starTurns} locale={locale} />
+      <div className="overflow-hidden pt-site-section pb-site-section text-center" aria-hidden>
+        <span className="block select-none text-[clamp(4rem,18vw,16rem)] font-semibold leading-none tracking-[0.12em] text-site-ink/15">
+          天灵灵
+        </span>
+      </div>
     </footer>
   );
 }

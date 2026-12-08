@@ -5,50 +5,50 @@ export const enSiteCopy: Pick<LandingDict, "site" | "home" | "demo" | "meta"> = 
   demo: enDemoCopy,
   meta: {
     home: {
-      title: "Multica — The Team Workspace for Coding Agents",
+      title: "Tianlingling — The Team Workspace for Coding Agents",
       description:
         "The team workspace for coding agents. Connect Antigravity, Claude Code, Codex, and more to one shared board — run recurring engineering work and review every result.",
-      ogTitle: "Multica — The Team Workspace for Coding Agents",
+      ogTitle: "Tianlingling — The Team Workspace for Coding Agents",
       ogDescription: "One shared board for your team and the coding agents you already use. Self-hostable or cloud.",
     },
     about: {
       title: "About",
       description:
-        "Learn about Multica — multiplexed information and computing agent. A source-available team workspace for coding agents.",
-      ogTitle: "About Multica",
-      ogDescription: "The story behind Multica and why we're building the team workspace for coding agents.",
+        "Learn about Tianlingling — multiplexed information and computing agent. A source-available team workspace for coding agents.",
+      ogTitle: "About Tianlingling",
+      ogDescription: "The story behind Tianlingling and why we're building the team workspace for coding agents.",
     },
     changelog: {
       title: "Changelog",
-      description: "See what's new in Multica — latest features, improvements, and fixes.",
-      ogTitle: "Changelog | Multica",
-      ogDescription: "Latest updates and releases from Multica.",
+      description: "See what's new in Tianlingling — latest features, improvements, and fixes.",
+      ogTitle: "Changelog | Tianlingling",
+      ogDescription: "Latest updates and releases from Tianlingling.",
     },
     contactSales: {
       title: "Contact Sales",
-      description: "Talk to the Multica team about bringing your engineering team and coding agents onto one workspace.",
-      ogTitle: "Contact Sales — Multica",
+      description: "Talk to the Tianlingling team about bringing your engineering team and coding agents onto one workspace.",
+      ogTitle: "Contact Sales — Tianlingling",
       ogDescription: "Tell us about your team. We’ll respond within three business days.",
     },
     download: {
-      title: "Download Multica",
-      description: "Download Multica for macOS, Windows, or Linux — or install the CLI for servers and remote dev boxes.",
-      ogTitle: "Download Multica",
-      ogDescription: "Get the Multica desktop app with a bundled daemon, or install the CLI for servers and remote dev boxes.",
+      title: "Download Tianlingling",
+      description: "Download Tianlingling for macOS, Windows, or Linux — or install the CLI for servers and remote dev boxes.",
+      ogTitle: "Download Tianlingling",
+      ogDescription: "Get the Tianlingling desktop app with a bundled daemon, or install the CLI for servers and remote dev boxes.",
     },
     licensing: {
       title: "Licensing",
       description:
-        "When you can use Multica for free and when you need a commercial license, explained with common scenarios.",
-      ogTitle: "Licensing — Multica",
+        "When you can use Tianlingling for free and when you need a commercial license, explained with common scenarios.",
+      ogTitle: "Licensing — Tianlingling",
       ogDescription:
-        "Free to self-host inside your organization. Offering Multica to others as a hosted service needs a commercial license.",
+        "Free to self-host inside your organization. Offering Tianlingling to others as a hosted service needs a commercial license.",
     },
     privacy: {
       title: "Privacy Policy",
-      description: "How Multica collects, uses, and protects personal information on multica.ai and Multica Cloud.",
-      ogTitle: "Privacy Policy — Multica",
-      ogDescription: "How Multica collects, uses, and protects personal information.",
+      description: "How Tianlingling collects, uses, and protects personal information on multica.ai and Tianlingling Cloud.",
+      ogTitle: "Privacy Policy — Tianlingling",
+      ogDescription: "How Tianlingling collects, uses, and protects personal information.",
     },
   },
   site: {
@@ -74,7 +74,7 @@ export const enSiteCopy: Pick<LandingDict, "site" | "home" | "demo" | "meta"> = 
       privacy: "Privacy",
     },
     header: {
-      home: "Multica home",
+      home: "Tianlingling home",
       githubStars: "GitHub, {count} stars",
       logIn: "Sign in",
       getStarted: "Get started",
@@ -84,11 +84,11 @@ export const enSiteCopy: Pick<LandingDict, "site" | "home" | "demo" | "meta"> = 
       tagline: "The team workspace for coding agents.",
       navigation: "Footer",
       language: "Language",
-      copyright: "© {year} Multica. All rights reserved.",
+      copyright: "© {year} Tianlingling. All rights reserved.",
       starTurns: "Everyone has blown the star round {count} times",
     },
     localeSuggestion: {
-      message: "Multica is available in English.",
+      message: "Tianlingling is available in English.",
       action: "View in English",
       dismiss: "Dismiss",
     },
@@ -113,19 +113,19 @@ export const enSiteCopy: Pick<LandingDict, "site" | "home" | "demo" | "meta"> = 
           label: "Ship a feature",
           short: "Ship",
           description:
-            "A Multica project board run by a workflow: an issue moves from Spec to Build, Code review, Approve and Shipped, handed to a planning agent, a coding agent, a review agent and a teammate in turn",
+            "A Tianlingling project board run by a workflow: an issue moves from Spec to Build, Code review, Approve and Shipped, handed to a planning agent, a coding agent, a review agent and a teammate in turn",
         },
         triage: {
           label: "Triage & fix bugs",
           short: "Triage",
           description:
-            "A Multica project board for bug triage run by a workflow: an autopilot files reports into Inbox, and the issue moves to Reproduce, Fix, Reply and Resolved, handed to a triage agent, a QA agent and a coding agent in turn",
+            "A Tianlingling project board for bug triage run by a workflow: an autopilot files reports into Inbox, and the issue moves to Reproduce, Fix, Reply and Resolved, handed to a triage agent, a QA agent and a coding agent in turn",
         },
         checks: {
           label: "Nightly checks",
           short: "Checks",
           description:
-            "A Multica project board for scheduled engineering checks: an autopilot files overnight failures into Scheduled, and the issue moves through Investigate, Fix, Review and Merged with a human approving the pull request",
+            "A Tianlingling project board for scheduled engineering checks: an autopilot files overnight failures into Scheduled, and the issue moves through Investigate, Fix, Review and Merged with a human approving the pull request",
         },
       },
     },
@@ -135,8 +135,8 @@ export const enSiteCopy: Pick<LandingDict, "site" | "home" | "demo" | "meta"> = 
       items: {
         runtimes: {
           title: "Runs on your machines, or in our cloud",
-          body: "Connect a laptop or server with one command — Multica detects Antigravity, Claude Code, Codex, and more. Or run them in managed cloud sandboxes.",
-          alt: "The Runtimes page listing two machines and Multica Cloud, with the coding tools found on each",
+          body: "Connect a laptop or server with one command — Tianlingling detects Antigravity, Claude Code, Codex, and more. Or run them in managed cloud sandboxes.",
+          alt: "The Runtimes page listing two machines and Tianlingling Cloud, with the coding tools found on each",
         },
         workflows: {
           title: "Workflows hand off every step",
@@ -146,7 +146,7 @@ export const enSiteCopy: Pick<LandingDict, "site" | "home" | "demo" | "meta"> = 
         chat: {
           title: "Mention an agent in chat",
           body: "From Slack, Lark, DingTalk, WeCom, Telegram, or WeChat. The agent reads the thread, files the issue, and gets to work.",
-          alt: "A team chat channel where Mia mentions Backend Agent about failing exports, and the agent replies in the channel with a link to the Multica issue it filed and is working on",
+          alt: "A team chat channel where Mia mentions Backend Agent about failing exports, and the agent replies in the channel with a link to the Tianlingling issue it filed and is working on",
         },
         autopilots: {
           title: "Autopilots run recurring checks in the background",

@@ -5,47 +5,47 @@ export const zhSiteCopy: Pick<LandingDict, "site" | "home" | "demo" | "meta"> = 
   demo: zhDemoCopy,
   meta: {
     home: {
-      title: "Multica — 研发团队的 Agent 工作台",
+      title: "天灵灵 — 研发团队的 Agent 工作台",
       description:
         "面向研发团队的 Agent 工作台。将 Antigravity、Claude Code、Codex 等 Coding Agent 接入同一张共享看板，后台持续跑开发、Review 与定时巡检，人工把关每一次交付。",
-      ogTitle: "Multica — 研发团队的 Agent 工作台",
+      ogTitle: "天灵灵 — 研发团队的 Agent 工作台",
       ogDescription: "把团队和现有的 Coding Agent 放进同一张共享看板，支持云端与自部署。",
     },
     about: {
       title: "关于我们",
-      description: "了解 Multica（Multiplexed Information and Computing Agent）：源码可用、面向研发团队的 Agent 工作台。",
-      ogTitle: "关于 Multica",
-      ogDescription: "Multica 背后的故事，以及我们为什么要打造研发团队的 Agent 工作台。",
+      description: "了解天灵灵（Multiplexed Information and Computing Agent）：源码可用、面向研发团队的 Agent 工作台。",
+      ogTitle: "关于天灵灵",
+      ogDescription: "天灵灵背后的故事，以及我们为什么要打造研发团队的 Agent 工作台。",
     },
     changelog: {
       title: "更新日志",
-      description: "看看 Multica 有什么新变化：最新功能、改进和修复。",
-      ogTitle: "更新日志 | Multica",
-      ogDescription: "Multica 的最新更新和版本发布。",
+      description: "看看天灵灵有什么新变化：最新功能、改进和修复。",
+      ogTitle: "更新日志 | 天灵灵",
+      ogDescription: "天灵灵的最新更新和版本发布。",
     },
     contactSales: {
       title: "联系销售",
-      description: "和 Multica 团队聊聊，如何把你们的研发团队与现有 Coding Agent 接入同一个工作台。",
-      ogTitle: "联系销售 — Multica",
+      description: "和天灵灵团队聊聊，如何把你们的研发团队与现有 Coding Agent 接入同一个工作台。",
+      ogTitle: "联系销售 — 天灵灵",
       ogDescription: "介绍一下你的团队，我们会在三个工作日内回复。",
     },
     download: {
-      title: "下载 Multica",
-      description: "下载适用于 macOS、Windows 或 Linux 的 Multica，或在服务器和远程开发机上安装 CLI。",
-      ogTitle: "下载 Multica",
-      ogDescription: "获取自带守护进程的 Multica 桌面应用，或在服务器和远程开发机上安装 CLI。",
+      title: "下载天灵灵",
+      description: "下载适用于 macOS、Windows 或 Linux 的天灵灵，或在服务器和远程开发机上安装 CLI。",
+      ogTitle: "下载天灵灵",
+      ogDescription: "获取自带守护进程的天灵灵桌面应用，或在服务器和远程开发机上安装 CLI。",
     },
     licensing: {
       title: "许可协议",
-      description: "什么时候可以免费使用 Multica，什么时候需要商业许可，用常见场景讲清楚。",
-      ogTitle: "许可协议 — Multica",
-      ogDescription: "在组织内部自托管免费。把 Multica 作为托管服务提供给他人，需要商业许可。",
+      description: "什么时候可以免费使用天灵灵，什么时候需要商业许可，用常见场景讲清楚。",
+      ogTitle: "许可协议 — 天灵灵",
+      ogDescription: "在组织内部自托管免费。把天灵灵作为托管服务提供给他人，需要商业许可。",
     },
     privacy: {
       title: "隐私政策",
-      description: "Multica 如何在 multica.ai 和 Multica Cloud 上收集、使用和保护个人信息。",
-      ogTitle: "隐私政策 — Multica",
-      ogDescription: "Multica 如何收集、使用和保护个人信息。",
+      description: "天灵灵如何在 multica.ai 和天灵灵 Cloud 上收集、使用和保护个人信息。",
+      ogTitle: "隐私政策 — 天灵灵",
+      ogDescription: "天灵灵如何收集、使用和保护个人信息。",
     },
   },
   site: {
@@ -71,7 +71,7 @@ export const zhSiteCopy: Pick<LandingDict, "site" | "home" | "demo" | "meta"> = 
       privacy: "隐私政策",
     },
     header: {
-      home: "Multica 首页",
+      home: "天灵灵首页",
       githubStars: "GitHub，{count} 颗星",
       logIn: "登录",
       getStarted: "开始使用",
@@ -81,11 +81,11 @@ export const zhSiteCopy: Pick<LandingDict, "site" | "home" | "demo" | "meta"> = 
       tagline: "研发团队的 Agent 工作台。",
       navigation: "页脚导航",
       language: "语言",
-      copyright: "© {year} Multica. 保留所有权利。",
+      copyright: "© {year} 天灵灵. 保留所有权利。",
       starTurns: "大家已经把这颗星吹转了 {count} 圈",
     },
     localeSuggestion: {
-      message: "Multica 提供中文版。",
+      message: "天灵灵提供中文版。",
       action: "切换到中文",
       dismiss: "关闭",
     },
@@ -110,7 +110,7 @@ export const zhSiteCopy: Pick<LandingDict, "site" | "home" | "demo" | "meta"> = 
           label: "交付一个功能",
           short: "交付",
           description:
-            "一个由工作流驱动的 Multica 项目看板：任务依次经过方案、开发、代码审查、审批和已上线，轮流交给规划智能体、编码智能体、审查智能体和一位同事",
+            "一个由工作流驱动的天灵灵项目看板：任务依次经过方案、开发、代码审查、审批和已上线，轮流交给规划智能体、编码智能体、审查智能体和一位同事",
         },
         triage: {
           label: "分诊并修复 Bug",
@@ -126,14 +126,14 @@ export const zhSiteCopy: Pick<LandingDict, "site" | "home" | "demo" | "meta"> = 
         },
       },
     },
-    logoWall: { title: "这些公司和高校的人在用 Multica" },
+    logoWall: { title: "这些公司和高校的人在用天灵灵" },
     features: {
       title: "为研发团队的 Coding Agent 而生",
       items: {
         runtimes: {
           title: "跑在你的机器上，也能跑在我们的云上",
           body: "一条命令接入笔记本或服务器，自动识别 Antigravity、Claude Code、Codex 等编码工具；也可以直接在托管云沙箱里运行。",
-          alt: "运行时页面：列出两台机器和 Multica Cloud，以及每台上找到的编码工具",
+          alt: "运行时页面：列出两台机器和天灵灵 Cloud，以及每台上找到的编码工具",
         },
         workflows: {
           title: "工作流把每一步交接好",
@@ -143,7 +143,7 @@ export const zhSiteCopy: Pick<LandingDict, "site" | "home" | "demo" | "meta"> = 
         chat: {
           title: "在聊天里 @ 智能体",
           body: "在 Slack、飞书、钉钉、企业微信、Telegram 或微信里都可以。智能体会读完对话、建好任务，然后开工。",
-          alt: "团队聊天频道：Mia 就导出失败的问题 @ 了 Backend Agent，智能体在频道里回复，附上它新建并正在处理的 Multica 任务链接",
+          alt: "团队聊天频道：Mia 就导出失败的问题 @ 了 Backend Agent，智能体在频道里回复，附上它新建并正在处理的天灵灵任务链接",
         },
         autopilots: {
           title: "自动化在后台持续跑定时巡检",

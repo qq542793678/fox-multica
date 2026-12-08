@@ -62,12 +62,20 @@ beforeEach(() => {
 });
 
 describe("AppBottomBar", () => {
+  it("shows the Multica attribution link", () => {
+    renderBar();
+
+    expect(
+      screen.getByRole("link", { name: "本系统基于 Multica 开发 · Built on Multica" }),
+    ).toHaveAttribute("href", "https://www.multica.ai");
+  });
+
   it("shows quick chat and no team status while the team is idle", () => {
     renderBar();
 
     expect(screen.getByRole("contentinfo", { name: "Status bar" })).toBeInTheDocument();
     expect(screen.getByTestId("chat-bar")).toBeInTheDocument();
-    expect(screen.queryByRole("link")).not.toBeInTheDocument();
+    expect(screen.getAllByRole("link")).toHaveLength(1);
   });
 
   it("keeps quick chat without a working-agent entry when agents are running", () => {
@@ -75,7 +83,7 @@ describe("AppBottomBar", () => {
     renderBar();
 
     expect(screen.queryByText("4 agents working")).not.toBeInTheDocument();
-    expect(screen.queryByRole("link")).not.toBeInTheDocument();
+    expect(screen.getAllByRole("link")).toHaveLength(1);
     expect(screen.getByTestId("chat-bar")).toBeInTheDocument();
   });
 

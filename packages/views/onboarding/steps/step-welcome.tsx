@@ -82,7 +82,7 @@ export function StepWelcome({
             <MulticaWordmark
               writeDelayMs={200}
               title={t(($) => $.welcome.wordmark)}
-              className="h-[35px] self-start text-foreground"
+              className="self-start text-4xl text-foreground"
             />
 
             <h1 className="text-balance font-serif text-5xl font-medium leading-[1.04] tracking-tight sm:text-6xl">

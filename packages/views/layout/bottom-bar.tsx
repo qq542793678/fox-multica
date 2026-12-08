@@ -3,6 +3,7 @@
 import { AnimatePresence, motion } from "motion/react";
 import { TriangleAlert } from "@multica/ui/icons";
 import { useReducedMotion } from "@multica/core/appearance";
+import { ATTRIBUTION_HREF, ATTRIBUTION_TEXT } from "@multica/ui/lib/attribution";
 import { UI_EASE_IN, UI_EASE_OUT, UI_MOTION_DURATION } from "@multica/ui/lib/motion";
 import { useChatStore } from "@multica/core/chat";
 import { useCurrentWorkspace, useWorkspacePaths } from "@multica/core/paths";
@@ -103,7 +104,17 @@ export function AppBottomBar() {
         {!guest && <TrialStatus wsId={wsId} />}
         {!guest && <TeamStatus wsId={wsId} />}
       </div>
-      {!guest && showChat && <ChatBar />}
+      <div className="flex min-w-0 items-center gap-3">
+        {!guest && showChat && <ChatBar />}
+        <a
+          href={ATTRIBUTION_HREF}
+          target="_blank"
+          rel="noreferrer"
+          className="hidden shrink-0 text-caption text-muted-foreground transition-colors hover:text-foreground xl:inline"
+        >
+          {ATTRIBUTION_TEXT}
+        </a>
+      </div>
     </footer>
   );
 }

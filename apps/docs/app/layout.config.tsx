@@ -34,7 +34,7 @@ export const baseOptions: BaseLayoutProps = {
   nav: {
     title: (
       <span className="inline-flex items-center gap-2 font-semibold text-base">
-        <MulticaWordmark className="h-4" />
+        <MulticaWordmark className="text-base" />
         Docs
       </span>
     ),

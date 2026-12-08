@@ -46,7 +46,7 @@ export function SiteHeader() {
             aria-label={labels.home}
             className={cn("flex shrink-0 items-center rounded-sm", focusRing)}
           >
-            <MulticaWordmark aria-hidden className="h-6 text-site-ink" />
+            <MulticaWordmark aria-hidden className="text-2xl text-site-ink" />
           </Link>
 
           <div className="flex shrink-0 items-center gap-1.5">
