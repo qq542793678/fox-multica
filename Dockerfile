@@ -1,6 +1,10 @@
 # --- Build stage ---
 FROM golang:1.27.4-alpine AS builder
 
+# Allow regional module mirrors without patching the image per environment.
+ARG GOPROXY=https://proxy.golang.org,direct
+ENV GOPROXY=${GOPROXY}
+
 RUN apk add --no-cache git
 
 WORKDIR /src

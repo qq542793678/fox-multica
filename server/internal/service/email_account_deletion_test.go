@@ -14,7 +14,7 @@ func TestAccountDeletionCodeEmailStatesConsequencesBeforeTheCode(t *testing.T) {
 		ExpiresIn:            10 * time.Minute,
 		SoleMemberWorkspaces: []string{"<script>alert(1)</script>"},
 	})
-	if subject != "Confirm permanent deletion of your Multica account" {
+	if subject != "Confirm permanent deletion of your Tianlingling account" {
 		t.Fatalf("subject = %q", subject)
 	}
 	for _, want := range []string{
@@ -23,7 +23,7 @@ func TestAccountDeletionCodeEmailStatesConsequencesBeforeTheCode(t *testing.T) {
 		"1 workspace will be deleted with your account.",
 		"&lt;script&gt;alert(1)&lt;/script&gt;",
 		"Didn't ask to delete your account?",
-		"support@multica.ai",
+		"bbt_yijiandaifa@bonbonwork.com",
 		"expires in 10 minutes",
 	} {
 		if !strings.Contains(body, html.EscapeString(want)) && !strings.Contains(body, want) {
@@ -39,10 +39,10 @@ func TestAccountDeletionEmailsFollowTheUsersLanguage(t *testing.T) {
 	for _, tc := range []struct {
 		lang, codeSubject, doneSubject string
 	}{
-		{"zh-Hans", "确认永久删除你的 Multica 账号", "你的 Multica 账号已删除"},
-		{"zh-Hant", "確認永久刪除你的 Multica 帳號", "你的 Multica 帳號已刪除"},
-		{"ja", "Confirm permanent deletion of your Multica account", "Your Multica account has been deleted"},
-		{"", "Confirm permanent deletion of your Multica account", "Your Multica account has been deleted"},
+		{"zh-Hans", "确认永久删除你的天灵灵账号", "你的天灵灵账号已删除"},
+		{"zh-Hant", "確認永久刪除你的天靈靈帳號", "你的天靈靈帳號已刪除"},
+		{"ja", "Confirm permanent deletion of your Tianlingling account", "Your Tianlingling account has been deleted"},
+		{"", "Confirm permanent deletion of your Tianlingling account", "Your Tianlingling account has been deleted"},
 	} {
 		codeSubject, _ := buildAccountDeletionCodeEmail(AccountDeletionCodeEmail{To: "a@example.com", Code: "111111", Language: tc.lang})
 		doneSubject, _ := buildAccountDeletedEmail(AccountDeletedEmail{To: "a@example.com", Language: tc.lang})
