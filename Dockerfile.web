@@ -70,6 +70,10 @@ ENV NEXT_PUBLIC_APP_VERSION=$NEXT_PUBLIC_APP_VERSION
 # onboarding). Keep it off until the client ships.
 ARG NEXT_PUBLIC_DOWNLOADS_ENABLED=0
 ENV NEXT_PUBLIC_DOWNLOADS_ENABLED=$NEXT_PUBLIC_DOWNLOADS_ENABLED
+# Switch for the web onboarding runtime step (desktop / terminal / cloud).
+# Off renders three "Coming soon" cards; 1 restores the interactive fork.
+ARG NEXT_PUBLIC_RUNTIME_CONNECT_ENABLED=0
+ENV NEXT_PUBLIC_RUNTIME_CONNECT_ENABLED=$NEXT_PUBLIC_RUNTIME_CONNECT_ENABLED
 ENV STANDALONE=true
 
 # Build the web app (standalone output for minimal runtime)

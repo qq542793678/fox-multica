@@ -56,6 +56,13 @@ describe("StepAboutYou", () => {
     expect(onAdvance).not.toHaveBeenCalled();
   });
 
+  it("does not offer the student / personal-use role", () => {
+    renderStep();
+    expect(
+      screen.queryByRole("radio", { name: /student/i }),
+    ).not.toBeInTheDocument();
+  });
+
   it("toggling a use case patches the array and clears skip", async () => {
     const user = userEvent.setup();
     const { onChange } = renderStep();

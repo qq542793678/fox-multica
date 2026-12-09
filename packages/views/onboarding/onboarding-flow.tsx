@@ -130,6 +130,11 @@ interface OnboardingFlowProps {
   /** Whether the welcome step offers the desktop download entry. Web passes
    *  its build-time switch; desktop omits it (it is already the desktop app). */
   downloadsEnabled?: boolean;
+  /** Whether the web runtime step shows the download / terminal / cloud
+   *  options or three "Coming soon" cards. Web passes its build-time switch;
+   *  defaults to false so an unconfigured build cannot expose unfinished
+   *  connection paths. Desktop's local-runtime step is unaffected. */
+  runtimeConnectEnabled?: boolean;
   /** Desktop wires this to restart the bundled daemon so a freshly
    *  installed agent CLI gets picked up on the runtime step. Web omits
    *  it — its CLI install flow already runs on the user's machine and
@@ -147,6 +152,7 @@ export function OnboardingFlow({
   onCancel,
   runtimeInstructions,
   downloadsEnabled = false,
+  runtimeConnectEnabled = false,
   onRuntimeRefresh,
   runtimesPending,
 }: OnboardingFlowProps) {
@@ -476,6 +482,7 @@ export function OnboardingFlow({
             wsSlug={workspace.slug}
             onNext={handleRuntimeNext}
             cliInstructions={runtimeInstructions}
+            connectEnabled={runtimeConnectEnabled}
           />
         ))}
     </StepShell>

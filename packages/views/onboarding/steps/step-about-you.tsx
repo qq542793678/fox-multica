@@ -6,7 +6,6 @@ import {
   Code2,
   Compass,
   FileEdit,
-  GraduationCap,
   ListChecks,
   Megaphone,
   MoreHorizontal,
@@ -73,7 +72,6 @@ export function StepAboutYou({
     { slug: "writer", icon: <PenLine className="h-4 w-4" />, label: t(($) => $.questions.role.writer) },
     { slug: "research", icon: <Search className="h-4 w-4" />, label: t(($) => $.questions.role.research) },
     { slug: "ops", icon: <Settings2 className="h-4 w-4" />, label: t(($) => $.questions.role.ops) },
-    { slug: "student", icon: <GraduationCap className="h-4 w-4" />, label: t(($) => $.questions.role.student) },
     { slug: "other", icon: <MoreHorizontal className="h-4 w-4" />, label: t(($) => $.questions.role.other), isOther: true },
   ];
 

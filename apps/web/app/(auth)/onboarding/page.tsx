@@ -11,6 +11,7 @@ import {
 import { useWorkspaceList } from "@multica/core/workspace";
 import { CliInstallInstructions, OnboardingFlow } from "@multica/views/onboarding";
 import { downloadsEnabled } from "@/platform/downloads";
+import { runtimeConnectEnabled } from "@/platform/runtime-connect";
 
 /**
  * Web shell for the onboarding flow. The route is the platform chrome on
@@ -89,6 +90,7 @@ export default function OnboardingPage() {
         }}
         runtimeInstructions={<CliInstallInstructions />}
         downloadsEnabled={downloadsEnabled()}
+        runtimeConnectEnabled={runtimeConnectEnabled()}
       />
     </div>
   );

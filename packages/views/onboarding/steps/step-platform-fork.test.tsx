@@ -70,6 +70,7 @@ function renderFork(
         wsId="ws_test"
         onNext={onNext}
         cliInstructions={<div data-testid="cli-instructions">install me</div>}
+        connectEnabled
         {...overrides}
       />
     </I18nProvider>
@@ -270,4 +271,56 @@ describe("StepPlatformFork", () => {
     expect(onNext).toHaveBeenCalledWith(rt, undefined);
   });
 
+});
+
+describe("StepPlatformFork with connectEnabled off", () => {
+  beforeEach(() => {
+    resetPicker();
+    vi.restoreAllMocks();
+  });
+
+  afterEach(() => {
+    cleanup();
+    vi.useRealTimers();
+    configStore.setState({
+      daemonConfigStatus: "loading",
+      daemonSetupTarget: "unknown",
+      daemonServerUrl: "",
+      daemonAppUrl: "",
+    });
+  });
+
+  it("renders every connection path as an inert coming-soon card", async () => {
+    const user = userEvent.setup();
+    const openSpy = vi.spyOn(window, "open").mockReturnValue(null);
+    renderFork({ connectEnabled: false });
+
+    expect(screen.getByText(/^use this computer$/i)).toBeInTheDocument();
+    expect(screen.getByText(/^connect from the terminal$/i)).toBeInTheDocument();
+    expect(screen.getByText(/^use a cloud computer$/i)).toBeInTheDocument();
+    expect(screen.getAllByText(/^coming soon$/i)).toHaveLength(3);
+
+    // None of the actions remain: no Show steps, no Download pill.
+    expect(
+      screen.queryByRole("button", { name: /show steps/i }),
+    ).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole("button", { name: /^download$/i }),
+    ).not.toBeInTheDocument();
+
+    // Clicking a card is inert — the download page never opens.
+    await user.click(screen.getByText(/^use this computer$/i));
+    expect(openSpy).not.toHaveBeenCalled();
+  });
+
+  it("keeps Skip as the only advance and fires onNext(null)", async () => {
+    const user = userEvent.setup();
+    const { onNext } = renderFork({ connectEnabled: false });
+    expect(
+      screen.queryByRole("button", { name: /^continue$/i }),
+    ).not.toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: /skip for now/i }));
+    expect(onNext).toHaveBeenCalledTimes(1);
+    expect(onNext).toHaveBeenCalledWith(null);
+  });
 });

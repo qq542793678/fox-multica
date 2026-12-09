@@ -47,6 +47,10 @@ import { useT } from "../../i18n";
  *
  * Footer is simplified — no Continue button, since the CLI dialog
  * owns that advancement itself. Only Skip remains.
+ *
+ * `connectEnabled` (default false) gates the whole fork. While the
+ * runtime stack is not open to members, the step renders the same three
+ * rows as inert "Coming soon" cards and Skip is the only way forward.
  */
 
 type DialogState = "cli" | null;
@@ -57,12 +61,7 @@ type DialogState = "cli" | null;
 // and landing footer nav, both of which target the same path.
 const DOWNLOAD_PAGE_URL = "/download";
 
-export function StepPlatformFork({
-  wsId,
-  wsSlug,
-  onNext,
-  cliInstructions,
-}: {
+interface StepPlatformForkProps {
   wsId: string;
   /** Slug of the target workspace. Sent explicitly so the runtime list reads
    *  the workspace being set up rather than whichever one the app is currently
@@ -71,7 +70,101 @@ export function StepPlatformFork({
   onNext: (runtime: AgentRuntime | null, model?: string) => void | Promise<void>;
   /** Platform-specific CLI install card, rendered inside the CLI dialog. */
   cliInstructions?: ReactNode;
+  /** Whether the three connection paths are live. The runtime stack is not
+   *  open to members yet, so this defaults to false and the step renders
+   *  three static "Coming soon" cards. The web shell passes its build-time
+   *  switch (`NEXT_PUBLIC_RUNTIME_CONNECT_ENABLED`). */
+  connectEnabled?: boolean;
+}
+
+export function StepPlatformFork(props: StepPlatformForkProps) {
+  const { connectEnabled = false, ...viewProps } = props;
+  return connectEnabled ? (
+    <PlatformForkView {...viewProps} />
+  ) : (
+    <PlatformForkComingSoon onNext={props.onNext} />
+  );
+}
+
+/**
+ * Static, non-interactive variant of the connection step: every path
+ * (desktop, terminal, cloud) is "coming soon" and only Skip advances.
+ * Mirrors the enabled fork's layout so the swap is a content change,
+ * not a different screen.
+ */
+function PlatformForkComingSoon({
+  onNext,
+}: {
+  onNext: StepPlatformForkProps["onNext"];
 }) {
+  const { t } = useT("onboarding");
+  const [skipping, setSkipping] = useState(false);
+
+  const handleSkip = async () => {
+    if (skipping) return;
+    setSkipping(true);
+    try {
+      await onNext(null);
+    } finally {
+      setSkipping(false);
+    }
+  };
+
+  // The cloud row already owns the localized "Coming soon" label; reuse it
+  // for every card instead of adding a near-identical key to every locale.
+  const badge = t(($) => $.step_platform.cloud_action);
+
+  return (
+    <>
+      <div className="flex flex-col gap-8 pt-2 sm:pt-6">
+        <StepHeading
+          title={t(($) => $.step_platform.headline)}
+          description={t(($) => $.step_platform.lede)}
+        />
+
+        <div className="flex flex-col gap-2">
+          <ForkAlt
+            title={t(($) => $.step_platform.download_title)}
+            subtitle={t(($) => $.step_platform.download_subtitle)}
+            actionLabel={badge}
+            disabled
+          />
+          <ForkAlt
+            title={t(($) => $.step_platform.cli_title)}
+            subtitle={t(($) => $.step_platform.cli_subtitle)}
+            actionLabel={badge}
+            disabled
+          />
+          <ForkAlt
+            title={t(($) => $.step_platform.cloud_title)}
+            subtitle={t(($) => $.step_platform.cloud_subtitle)}
+            actionLabel={badge}
+            disabled
+          />
+        </div>
+      </div>
+
+      <StepFooter hint={t(($) => $.step_platform.hint_default)}>
+        <Button
+          variant="ghost"
+          className="w-full"
+          disabled={skipping}
+          onClick={handleSkip}
+        >
+          {skipping && <Loader2 className="h-4 w-4 animate-spin" />}
+          {t(($) => $.step_runtime.skip)}
+        </Button>
+      </StepFooter>
+    </>
+  );
+}
+
+function PlatformForkView({
+  wsId,
+  wsSlug,
+  onNext,
+  cliInstructions,
+}: Omit<StepPlatformForkProps, "connectEnabled">) {
   const { t } = useT("onboarding");
 
   const [dialog, setDialog] = useState<DialogState>(null);
