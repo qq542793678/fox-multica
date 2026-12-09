@@ -406,7 +406,7 @@
       "cancel": "取消",
       "next": "下一步",
       "remote_empty_hint": "连接一台服务器或支持隧道的远程电脑后，它的运行时可以给智能体使用。",
-      "cloud_coming_soon_hint": "Qoder、Cursor、Claude Managed 等云端 Agent 即将推出"
+      "cloud_coming_soon_hint": "Qoder、Codex、Claude Code 等云端 Agent 即将推出"
     }
   },
   "create_dialog": {

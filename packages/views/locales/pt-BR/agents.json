@@ -423,7 +423,7 @@
       "cancel": "Cancelar",
       "next": "Avançar",
       "remote_empty_hint": "Conecte um servidor ou um computador via túnel para disponibilizar os runtimes aos agentes.",
-      "cloud_coming_soon_hint": "Qoder, Cursor, Claude Managed e outros agentes na nuvem chegam em breve."
+      "cloud_coming_soon_hint": "Qoder, Codex, Claude Code e outros agentes na nuvem chegam em breve."
     }
   },
   "create_dialog": {

@@ -406,7 +406,7 @@
       "cancel": "取消",
       "next": "下一步",
       "remote_empty_hint": "連接一臺伺服器或支援隧道的遠端電腦後，它的執行環境可以給智慧體使用。",
-      "cloud_coming_soon_hint": "Qoder、Cursor、Claude Managed 等雲端 Agent 即將推出"
+      "cloud_coming_soon_hint": "Qoder、Codex、Claude Code 等雲端 Agent 即將推出"
     }
   },
   "create_dialog": {

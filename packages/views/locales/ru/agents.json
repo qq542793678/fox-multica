@@ -457,7 +457,7 @@
       "hidden_remote_few": "Ещё {{count}} машины доступны только своим владельцам",
       "hidden_remote_many": "Ещё {{count}} машин доступны только своим владельцам",
       "remote_empty_hint": "Подключите сервер или компьютер через туннель, чтобы его среды выполнения стали доступны агентам.",
-      "cloud_coming_soon_hint": "Qoder, Cursor, Claude Managed и другие облачные агенты скоро появятся."
+      "cloud_coming_soon_hint": "Qoder, Codex, Claude Code и другие облачные агенты скоро появятся."
     }
   },
   "create_dialog": {
