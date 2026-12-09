@@ -127,6 +127,9 @@ interface OnboardingFlowProps {
    *  to change their mind and return to where they were. */
   onCancel?: () => void;
   runtimeInstructions?: React.ReactNode;
+  /** Whether the welcome step offers the desktop download entry. Web passes
+   *  its build-time switch; desktop omits it (it is already the desktop app). */
+  downloadsEnabled?: boolean;
   /** Desktop wires this to restart the bundled daemon so a freshly
    *  installed agent CLI gets picked up on the runtime step. Web omits
    *  it — its CLI install flow already runs on the user's machine and
@@ -143,6 +146,7 @@ export function OnboardingFlow({
   mode = "first_run",
   onCancel,
   runtimeInstructions,
+  downloadsEnabled = false,
   onRuntimeRefresh,
   runtimesPending,
 }: OnboardingFlowProps) {
@@ -413,6 +417,7 @@ export function OnboardingFlow({
           onNext={handleWelcomeNext}
           onSkip={canSkipWelcome ? handleWelcomeSkip : undefined}
           isWeb={isWeb}
+          downloadsEnabled={downloadsEnabled}
         />
       </>
     );

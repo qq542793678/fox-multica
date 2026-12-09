@@ -27,3 +27,22 @@ describe("StepWelcome status labels", () => {
     expect(screen.queryByText("In Progress")).not.toBeInTheDocument();
   });
 });
+
+describe("StepWelcome desktop download prompt", () => {
+  it("hides the prompt and keeps Continue on web when downloads are off", () => {
+    renderWithI18n(<StepWelcome onNext={vi.fn()} isWeb />, { locale: "zh-Hans" });
+
+    expect(screen.queryByRole("link", { name: /下载桌面端/ })).not.toBeInTheDocument();
+    expect(screen.queryByText(/桌面端内置本地运行时/)).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /在网页端继续/ })).toBeInTheDocument();
+  });
+
+  it("shows the prompt when downloads are enabled", () => {
+    renderWithI18n(<StepWelcome onNext={vi.fn()} isWeb downloadsEnabled />, {
+      locale: "zh-Hans",
+    });
+
+    expect(screen.getByRole("link", { name: /下载桌面端/ })).toBeInTheDocument();
+    expect(screen.getByText(/桌面端内置本地运行时/)).toBeInTheDocument();
+  });
+});

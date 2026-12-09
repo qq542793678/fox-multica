@@ -42,10 +42,12 @@ export function StepWelcome({
   onNext,
   onSkip,
   isWeb = false,
+  downloadsEnabled = false,
 }: {
   onNext: () => void | Promise<void>;
   onSkip?: () => void | Promise<void>;
   isWeb?: boolean;
+  downloadsEnabled?: boolean;
 }) {
   const { t } = useT("onboarding");
   // Tracks which button is mid-flight so we can show a per-button
@@ -96,7 +98,7 @@ export function StepWelcome({
               <p className="text-title leading-relaxed text-foreground">
                 {t(($) => $.welcome.lede)}
               </p>
-              {isWeb && (
+              {isWeb && downloadsEnabled && (
                 <p className="text-body leading-relaxed text-muted-foreground">
                   {t(($) => $.welcome.lede_web)}
                 </p>
@@ -113,15 +115,17 @@ export function StepWelcome({
                       that mutates flow state). New tab preserves this
                       onboarding tab in case the desktop install
                       stalls and the user falls back here. */}
-                  <a
-                    href="/download"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className={buttonVariants({ size: "lg" })}
-                  >
-                    <Download className="h-4 w-4" />
-                    {t(($) => $.welcome.download_desktop)}
-                  </a>
+                  {downloadsEnabled && (
+                    <a
+                      href="/download"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className={buttonVariants({ size: "lg" })}
+                    >
+                      <Download className="h-4 w-4" />
+                      {t(($) => $.welcome.download_desktop)}
+                    </a>
+                  )}
                   <Button
                     size="lg"
                     variant="outline"

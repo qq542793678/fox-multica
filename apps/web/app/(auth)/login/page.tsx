@@ -34,6 +34,8 @@ import {
   type GoogleOAuthStateMetadata,
 } from "@multica/views/auth";
 import { useT } from "@multica/views/i18n";
+import { downloadsEnabled } from "@/platform/downloads";
+import Link from "next/link";
 
 /**
  * Pick where a logged-in user with no explicit `?next=` should land.
@@ -286,6 +288,19 @@ function LoginPageContent() {
           : undefined
       }
       onTokenObtained={setLoggedInCookie}
+      extra={
+        downloadsEnabled() ? (
+          <span className="text-caption text-muted-foreground">
+            {t(($) => $.web.prefer_desktop)}{" "}
+            <Link
+              href="/download"
+              className="font-medium text-foreground underline decoration-foreground/30 underline-offset-4 hover:decoration-foreground/70"
+            >
+              {t(($) => $.web.download)}
+            </Link>
+          </span>
+        ) : undefined
+      }
     />
   );
 }

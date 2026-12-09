@@ -19,6 +19,7 @@ import { useLocale } from "../i18n";
 import type { HomeDict } from "../i18n/types";
 import { AutopilotsVisual, ChatVisual, RuntimesVisual, SkillsVisual, WorkflowVisual } from "./demo/feature-visuals";
 import { HeroDemo } from "./demo/hero-demo";
+import { downloadsEnabled } from "@/platform/downloads";
 import { CtaBand, SitePage } from "./site-page";
 import { SITE_PREVIEW } from "./sitemap";
 
@@ -64,6 +65,13 @@ function Hero() {
         ) : null}
         <h1 className="font-site-display text-site-heading text-site-ink text-balance">{copy.headline}</h1>
         <p className="mt-3 max-w-[38rem] text-site-body text-site-muted text-pretty">{copy.lead}</p>
+        {downloadsEnabled() ? (
+          <div className="mt-6 flex flex-wrap gap-2.5">
+            <ActionLink href="/download" size="lg">
+              {copy.download}
+            </ActionLink>
+          </div>
+        ) : null}
       </Container>
       <Container className="mt-10 max-w-site-wide lg:mt-12">
         <HeroDemo />

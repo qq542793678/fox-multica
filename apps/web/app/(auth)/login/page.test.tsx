@@ -213,6 +213,17 @@ describe("LoginPage", () => {
     expect(screen.queryByRole("link", { name: "Download" })).not.toBeInTheDocument();
   });
 
+  it("shows the desktop download prompt when the shared switch is on", () => {
+    vi.stubEnv("NEXT_PUBLIC_DOWNLOADS_ENABLED", "1");
+    try {
+      render(<LoginPage />, { wrapper: createWrapper() });
+      expect(screen.getByText("Prefer the desktop app?")).toBeInTheDocument();
+      expect(screen.getByRole("link", { name: "Download" })).toBeInTheDocument();
+    } finally {
+      vi.unstubAllEnvs();
+    }
+  });
+
   // Regression: MUL-1080 — if the user is already authenticated on the web
   // and the Desktop app redirects them to /login?platform=desktop, the web
   // must exchange the cookie session for a bearer token and hand it off via
