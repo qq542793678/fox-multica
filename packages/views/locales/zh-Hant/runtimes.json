@@ -610,7 +610,7 @@
     "slides": {
       "local": {
         "title": "這臺電腦，自動連接",
-        "description": "下載桌面端並登入，這臺電腦上的 Claude Code、Codex 等會自動出現。"
+        "description": "連接這臺電腦後，上面裝好的 Claude Code、Codex 等會自動出現。"
       },
       "remote": {
         "title": "其他機器，兩條命令",

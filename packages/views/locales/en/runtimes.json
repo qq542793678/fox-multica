@@ -627,7 +627,7 @@
     "slides": {
       "local": {
         "title": "This computer connects itself",
-        "description": "Download the desktop app and sign in. Claude Code, Codex and the other CLIs on this computer show up on their own."
+        "description": "Once this computer is connected, the Claude Code, Codex and other CLIs installed here show up on their own."
       },
       "remote": {
         "title": "Another machine, two commands",

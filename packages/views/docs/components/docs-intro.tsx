@@ -31,7 +31,6 @@ export function DocsIntro({
       label={t(($) => $.kb)}
       title={t(($) => $.intro.title)}
       description={t(($) => $.intro.description)}
-      docs="workspace-docs"
       columns={[t(($) => $.editor.title_label)]}
       action={
         <Button onClick={onCreate} disabled={creating}>

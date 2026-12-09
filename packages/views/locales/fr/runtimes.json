@@ -627,7 +627,7 @@
     "slides": {
       "local": {
         "title": "Cet ordinateur se connecte tout seul",
-        "description": "Téléchargez l'app de bureau et connectez-vous : Claude Code, Codex et les autres CLI de cet ordinateur apparaissent d'eux-mêmes."
+        "description": "Une fois cet ordinateur connecté, les Claude Code, Codex et autres CLI installés apparaissent d'eux-mêmes."
       },
       "remote": {
         "title": "Une autre machine, deux commandes",

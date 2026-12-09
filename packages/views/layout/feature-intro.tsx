@@ -9,27 +9,11 @@ import {
 import {
   ArrowLeft,
   ArrowRight,
-  BookOpen,
   type IconComponent,
 } from "@multica/ui/icons";
-import { Button, buttonVariants } from "@multica/ui/components/ui/button";
+import { Button } from "@multica/ui/components/ui/button";
 import { cn } from "@multica/ui/lib/utils";
-import { docsLocalePrefix } from "../common/docs-locale";
-import { useLocale, useT } from "../i18n";
-
-export type FeatureDocsSlug =
-  | "squads"
-  | "projects"
-  | "skills"
-  | "autopilots"
-  | "agents"
-  | "daemon-runtimes"
-  | "issue-wakeups"
-  | "workspace-docs";
-
-export function featureDocsHref(slug: FeatureDocsSlug, language?: string): string {
-  return `https://multica.ai/docs${docsLocalePrefix(language)}/${slug}`;
-}
+import { useT } from "../i18n";
 
 interface FeatureIntroProps {
   icon: IconComponent;
@@ -38,8 +22,7 @@ interface FeatureIntroProps {
   description: string;
   /** Primary call to action, usually the feature's create flow. */
   action: ReactNode;
-  docs: FeatureDocsSlug;
-  /** Takes the docs link's place when the page has a more useful next step. */
+  /** Optional second action beside the primary one. */
   secondaryAction?: ReactNode;
   /** Extra guidance under the actions, such as a setup checklist. */
   footer?: ReactNode;
@@ -61,15 +44,12 @@ export function FeatureIntro({
   title,
   description,
   action,
-  docs,
   secondaryAction,
   footer,
   columns,
   aside = "card",
   children,
 }: FeatureIntroProps) {
-  const { t } = useT("layout");
-  const locale = useLocale();
   const titleId = useId();
 
   return (
@@ -103,17 +83,7 @@ export function FeatureIntro({
             </p>
             <div className="mt-6 flex flex-wrap items-center gap-2">
               {action}
-              {secondaryAction ?? (
-                <a
-                  href={featureDocsHref(docs, locale)}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className={buttonVariants({ variant: "outline" })}
-                >
-                  <BookOpen aria-hidden="true" />
-                  {t(($) => $.feature_intro.read_docs)}
-                </a>
-              )}
+              {secondaryAction}
             </div>
             {footer && <div className="mt-6 w-full">{footer}</div>}
           </div>

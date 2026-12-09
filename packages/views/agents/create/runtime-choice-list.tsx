@@ -15,9 +15,10 @@ import {
   TriangleAlert,
 } from "@multica/ui/icons";
 import type { QoderConnection } from "@multica/core/runtimes/qoder";
-import { Button, buttonVariants } from "@multica/ui/components/ui/button";
+import { Button } from "@multica/ui/components/ui/button";
 import { cn } from "@multica/ui/lib/utils";
 import { useT } from "../../i18n";
+import { desktopDownloadsAvailable } from "../../platform/desktop-download";
 import { ProviderLogo } from "../../runtimes/components/provider-logo";
 import { HealthDot, useHealthLabel } from "../../runtimes/components/shared";
 import {
@@ -519,6 +520,8 @@ export interface RuntimeChoiceListProps {
   onConnectQoder: () => void;
   onManageQoder: () => void;
   onAddRemote: () => void;
+  /** Cloud services are hidden while their integrations are not open. */
+  cloudServicesEnabled?: boolean;
 }
 
 /**
@@ -545,6 +548,7 @@ export function RuntimeChoiceList({
   onConnectQoder,
   onManageQoder,
   onAddRemote,
+  cloudServicesEnabled = false,
 }: RuntimeChoiceListProps) {
   const { t } = useT("agents");
   const [openOverrides, setOpenOverrides] = useState<ReadonlyMap<string, boolean>>(
@@ -567,7 +571,8 @@ export function RuntimeChoiceList({
   const soon = COMING_SOON.filter((item) => !q || item.name.toLowerCase().includes(q));
 
   const showMachines = matchedDevices.length > 0 || showWebRow || !searching;
-  const showCloud = showQoder || matchedCloud.length > 0 || soon.length > 0;
+  const showCloud =
+    cloudServicesEnabled && (showQoder || matchedCloud.length > 0 || soon.length > 0);
 
   if (!showMachines && !showCloud) {
     return (
@@ -613,15 +618,19 @@ export function RuntimeChoiceList({
               <span className="min-w-0 flex-1 text-label text-muted-foreground">
                 {t(($) => $.creation_studio.runtime_step.web_local_title)}
               </span>
-              <a
-                href="/download"
-                target="_blank"
-                rel="noreferrer"
-                className={buttonVariants({ size: "sm", variant: "outline" })}
-              >
-                <Download aria-hidden="true" className="size-3.5" />
-                {t(($) => $.creation_studio.runtime_step.download_desktop)}
-              </a>
+              {desktopDownloadsAvailable() ? (
+                <a
+                  href="/download"
+                  target="_blank"
+                  rel="noreferrer"
+                  className="inline-flex h-7 shrink-0 items-center gap-1.5 rounded-md border bg-background px-2.5 text-label font-medium"
+                >
+                  <Download aria-hidden="true" className="size-3.5" />
+                  {t(($) => $.creation_studio.runtime_step.download_desktop)}
+                </a>
+              ) : (
+                <Badge>{t(($) => $.creation_studio.runtime_step.coming_soon)}</Badge>
+              )}
             </div>
           ) : null}
           {matchedDevices.map((device) => {

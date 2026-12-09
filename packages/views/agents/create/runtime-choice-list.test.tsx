@@ -158,26 +158,45 @@ describe("RuntimeChoiceList", () => {
   });
 
   it("lets an admin connect Qoder in place, and tells a member to ask an admin", () => {
-    const props = mount();
+    const props = mount({ cloudServicesEnabled: true });
     fireEvent.click(screen.getByRole("button", { name: "Connect" }));
     expect(props.onConnectQoder).toHaveBeenCalledTimes(1);
     expect(screen.queryByRole("button", { name: /Qoder Cloud Agents/ })).toBeNull();
 
     cleanup();
-    mount({ canManage: false });
+    mount({ canManage: false, cloudServicesEnabled: true });
     expect(screen.queryByRole("button", { name: "Connect" })).toBeNull();
     expect(screen.getByText("Ask an admin to connect")).toBeInTheDocument();
   });
 
   it("keeps Qoder discoverable but unselectable without server encryption setup", () => {
     const qoder = { ...unconnectedQoder, available: false };
-    const props = mount({ qoder, qoderState: qoderChoiceState(qoder, false) });
+    const props = mount({
+      qoder,
+      qoderState: qoderChoiceState(qoder, false),
+      cloudServicesEnabled: true,
+    });
     expect(screen.getByText("Qoder Cloud Agents")).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Connect" }));
     expect(props.onConnectQoder).toHaveBeenCalledOnce();
     expect(props.onSelectQoder).not.toHaveBeenCalled();
     expect(qoderChoiceState({ ...qoder, configured: true, enabled: true, status: "online" }, true))
       .toBe("not_configured");
+  });
+
+  it("hides the cloud services group until it is opened", () => {
+    mount();
+    expect(screen.queryByText("Cloud services")).not.toBeInTheDocument();
+    expect(screen.queryByText("Qoder Cloud Agents")).not.toBeInTheDocument();
+    expect(screen.queryByText("Cursor Cloud Agents")).not.toBeInTheDocument();
+  });
+
+  it("offers coming soon instead of a desktop download on web", () => {
+    mount({ local: null, localAvailable: false, remotes: [] });
+    expect(
+      screen.queryByRole("link", { name: /Download desktop/ }),
+    ).not.toBeInTheDocument();
+    expect(screen.getByText("Coming soon")).toBeInTheDocument();
   });
 
   it("says so when nothing matches the search", () => {

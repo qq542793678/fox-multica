@@ -31,7 +31,6 @@ export function SquadsIntro({ onCreate }: { onCreate: () => void }) {
       label={t(($) => $.page.title)}
       title={t(($) => $.intro.title)}
       description={t(($) => $.intro.description)}
-      docs="squads"
       columns={[
         t(($) => $.page.table.name),
         t(($) => $.page.table.leader),

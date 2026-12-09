@@ -627,7 +627,7 @@
     "slides": {
       "local": {
         "title": "Este ordenador se conecta por sí solo",
-        "description": "Descarga la app de escritorio e inicia sesión. Claude Code, Codex y las demás CLI de este ordenador aparecen automáticamente."
+        "description": "Al conectar este ordenador, los Claude Code, Codex y demás CLI instalados aparecen automáticamente."
       },
       "remote": {
         "title": "Otra máquina, dos comandos",

@@ -610,7 +610,7 @@
     "slides": {
       "local": {
         "title": "このコンピューターは自動で接続",
-        "description": "デスクトップアプリをダウンロードしてサインインすると、このコンピューターの Claude Code や Codex などが自動的に表示されます。"
+        "description": "このコンピューターを接続すると、インストール済みの Claude Code や Codex などが自動的に表示されます。"
       },
       "remote": {
         "title": "ほかのマシンはコマンド 2 つ",

@@ -41,7 +41,6 @@ export function ProjectsIntro({ onCreate }: { onCreate: () => void }) {
       label={t(($) => $.page.title)}
       title={t(($) => $.intro.title)}
       description={t(($) => $.intro.description)}
-      docs="projects"
       columns={[
         t(($) => $.table.name),
         t(($) => $.table.priority),

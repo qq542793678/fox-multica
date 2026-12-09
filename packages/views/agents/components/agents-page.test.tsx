@@ -362,10 +362,7 @@ describe("AgentsPage listReady gate", () => {
 
     const intro = screen.getByRole("region", { name: "Hire your first AI teammate" });
     expect(within(intro).getByRole("button", { name: "New agent" })).toBeInTheDocument();
-    expect(within(intro).getByRole("link", { name: /Read the docs/ })).toHaveAttribute(
-      "href",
-      "https://multica.ai/docs/agents",
-    );
+    expect(within(intro).queryByRole("link", { name: /Read the docs/ })).not.toBeInTheDocument();
     const steps = within(intro).getByRole("list", { name: "Setup steps" });
     expect(within(steps).getByRole("link", { name: "Connect" })).toHaveAttribute(
       "href",

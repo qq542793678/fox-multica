@@ -627,7 +627,7 @@
     "slides": {
       "local": {
         "title": "Este computador se conecta sozinho",
-        "description": "Baixe o app Desktop e entre na sua conta. Claude Code, Codex e outras CLIs deste computador aparecem automaticamente."
+        "description": "Quando este computador é conectado, os Claude Code, Codex e outras CLIs instalados aparecem automaticamente."
       },
       "remote": {
         "title": "Outra máquina, dois comandos",

@@ -160,10 +160,7 @@ describe("SquadsPage header", () => {
     const intro = screen.getByRole("region", {
       name: "Put agents in a squad and they work like a team",
     });
-    expect(screen.getByRole("link", { name: "Read the docs" })).toHaveAttribute(
-      "href",
-      "https://multica.ai/docs/squads",
-    );
+    expect(screen.queryByRole("link", { name: "Read the docs" })).not.toBeInTheDocument();
     await user.click(within(intro).getByRole("button", { name: "New squad" }));
     expect(mocks.openModal).toHaveBeenCalledWith("create-squad");
   });

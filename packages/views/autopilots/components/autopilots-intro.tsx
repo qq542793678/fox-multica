@@ -21,7 +21,6 @@ export function AutopilotsIntro({
       label={t(($) => $.intro.label)}
       title={t(($) => $.intro.title)}
       description={t(($) => $.intro.description)}
-      docs="autopilots"
       aside="wide"
       columns={[
         t(($) => $.page.table.name),

@@ -40,7 +40,6 @@ export function WakeupsIntro({ onCreate }: { onCreate: () => void }) {
       label={t(($) => $.wakeups.title)}
       title={t(($) => $.wakeups.intro.title)}
       description={t(($) => $.wakeups.intro.description)}
-      docs="issue-wakeups"
       columns={[
         t(($) => $.wakeups.issue),
         t(($) => $.wakeups.target_agent),

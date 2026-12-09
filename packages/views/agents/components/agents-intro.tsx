@@ -43,7 +43,6 @@ export function AgentsIntro({
       label={t(($) => $.page.title)}
       title={t(($) => $.intro.title)}
       description={t(($) => $.intro.description)}
-      docs="agents"
       columns={[
         t(($) => $.columns.agent),
         t(($) => $.columns.status),

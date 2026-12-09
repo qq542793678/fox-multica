@@ -89,6 +89,7 @@ import {
   useNavigation,
 } from "../../navigation";
 import { useRestoredScrollRef } from "../../platform/scroll-restoration";
+import { desktopDownloadsAvailable } from "../../platform/desktop-download";
 import { getMikaOnboarding, pickContentLang } from "../../onboarding/templates";
 import { qoderOptions } from "@multica/core/runtimes/qoder";
 import { QODER_RUNTIME_LOCATOR } from "./qoder-detail-page";
@@ -307,7 +308,7 @@ export function RuntimesPage({
       (qoderConfigured && matchesStatus(qoderIsOnline(qoder))));
   const visibleComingSoon = statusFilter === "all" ? COMING_SOON_SERVICES : [];
   const showThisComputerRow =
-    !filtering && !isDesktop && machineList.length === 0;
+    !filtering && !isDesktop && machineList.length === 0 && desktopDownloadsAvailable();
   const showAddMachineRow = !filtering && machineList.length === 0;
   const showIntro =
     !listLoading &&
@@ -627,14 +628,14 @@ function AddRuntimeMenu({
               trailing={<Check className="size-4 text-muted-foreground" />}
               disabled
             />
-          ) : (
+          ) : desktopDownloadsAvailable() ? (
             <AddMenuItem
               icon={<Laptop className="size-4 text-muted-foreground" />}
               title={t(($) => $.page.add_menu.this_computer)}
               description={t(($) => $.page.add_menu.this_computer_download)}
               render={<a href="/download" target="_blank" rel="noreferrer" />}
             />
-          )}
+          ) : null}
           <AddMenuItem
             icon={<SquareTerminal className="size-4 text-muted-foreground" />}
             title={t(($) => $.page.add_menu.other_machine)}
