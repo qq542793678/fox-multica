@@ -25,15 +25,9 @@ import (
 const maxSubjectFieldRunes = 60
 
 const (
-	// Product names used in transactional email copy.
-	emailProductName      = "天灵灵"
-	emailProductNameLatin = "Tianlingling"
-	// Attribution is kept in every outbound email. Removing it would drop the
-	// upstream project's required credit.
-	emailAttribution = "本系统基于 Multica 开发 · Built on Multica"
+	// Product name used in transactional email copy.
+	emailProductName = "天灵灵"
 )
-
-const emailAttributionHTML = `<p style="margin: 24px 0 0; color: #71717a; font-size: 12px;">` + emailAttribution + `</p>`
 
 type EmailService struct {
 	client          *resend.Client
@@ -365,6 +359,18 @@ func (s *EmailService) sendSMTP(to, subject, htmlBody string) error {
 // (when no email backend is configured, preserving single-machine self-host
 // log-based first sign-in; production deployments configure SMTP or Resend so
 // this fallback is never reached).
+// verificationCodeBody renders the sign-in code email. Internal deployments
+// are Chinese-only, and transactional mail carries no upstream attribution.
+func verificationCodeBody(code string) string {
+	return fmt.Sprintf(
+		`<div style="font-family: sans-serif; max-width: 400px; margin: 0 auto;">
+			<h2>你的登录验证码</h2>
+			<p style="font-size: 32px; font-weight: bold; letter-spacing: 8px; margin: 24px 0;">%s</p>
+			<p>验证码 10 分钟内有效。</p>
+			<p style="color: #666; font-size: 14px;">如果不是你本人操作，可以忽略这封邮件。</p>
+		</div>`, code)
+}
+
 func (s *EmailService) SendVerificationCode(to, code string) error {
 	s.codeSenderMu.RLock()
 	sender := s.codeSender
@@ -373,17 +379,10 @@ func (s *EmailService) SendVerificationCode(to, code string) error {
 		return sender(to, code)
 	}
 
-	body := fmt.Sprintf(
-		`<div style="font-family: sans-serif; max-width: 400px; margin: 0 auto;">
-			<h2>Your verification code</h2>
-			<p style="font-size: 32px; font-weight: bold; letter-spacing: 8px; margin: 24px 0;">%s</p>
-			<p>This code expires in 10 minutes.</p>
-			<p style="color: #666; font-size: 14px;">If you didn't request this code, you can safely ignore this email.</p>
-			`+emailAttributionHTML+`
-		</div>`, code)
+	body := verificationCodeBody(code)
 
 	if s.smtpHost != "" {
-		return s.sendSMTP(to, "Your "+emailProductNameLatin+" verification code", body)
+		return s.sendSMTP(to, emailProductName+"登录验证码", body)
 	}
 	if s.client == nil {
 		fmt.Printf("[DEV] Verification code for %s: %s\n", to, code)
@@ -392,7 +391,7 @@ func (s *EmailService) SendVerificationCode(to, code string) error {
 	params := &resend.SendEmailRequest{
 		From:    s.fromEmail,
 		To:      []string{to},
-		Subject: "Your " + emailProductNameLatin + " verification code",
+		Subject: emailProductName + "登录验证码",
 		Html:    body,
 	}
 	_, err := s.client.Emails.Send(params)
@@ -433,17 +432,16 @@ func buildInvitationParams(from, to, inviterName, workspaceName, inviteURL strin
 	return &resend.SendEmailRequest{
 		From:    from,
 		To:      []string{to},
-		Subject: fmt.Sprintf("%s invited you to %s on %s", subjectInviter, subjectWorkspace, emailProductNameLatin),
+		Subject: fmt.Sprintf("%s 邀请你加入 %s 工作区", subjectInviter, subjectWorkspace),
 		Html: fmt.Sprintf(
 			`<div style="font-family: sans-serif; max-width: 480px; margin: 0 auto;">
-				<h2>You're invited to join %s</h2>
-				<p><strong>%s</strong> invited you to collaborate in the <strong>%s</strong> workspace on %s.</p>
+				<h2>邀请你加入「%s」</h2>
+				<p><strong>%s</strong> 邀请你加入天灵灵上的 <strong>%s</strong> 工作区。</p>
 				<p style="margin: 24px 0;">
-					<a href="%s" style="display: inline-block; padding: 12px 24px; background: #000; color: #fff; text-decoration: none; border-radius: 6px; font-weight: 500;">Accept invitation</a>
+					<a href="%s" style="display: inline-block; padding: 12px 24px; background: #000; color: #fff; text-decoration: none; border-radius: 6px; font-weight: 500;">接受邀请</a>
 				</p>
-				<p style="color: #666; font-size: 14px;">You'll need to sign in to accept or decline the invitation.</p>
-				`+emailAttributionHTML+`
-			</div>`, safeWorkspace, safeInviter, safeWorkspace, emailProductNameLatin, inviteURL),
+				<p style="color: #666; font-size: 14px;">接受或拒绝邀请前，需要先登录天灵灵。</p>
+			</div>`, safeWorkspace, safeInviter, safeWorkspace, inviteURL),
 	}
 }
 

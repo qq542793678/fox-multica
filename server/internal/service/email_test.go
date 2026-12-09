@@ -11,6 +11,7 @@ import (
 	"os"
 	"strings"
 	"testing"
+	"unicode/utf8"
 )
 
 type fakeSMTPAuthClient struct {
@@ -340,6 +341,39 @@ func TestBuildInvitationParams_EscapesHTMLInBody(t *testing.T) {
 	}
 }
 
+func TestVerificationCodeEmailIsChineseWithoutAttribution(t *testing.T) {
+	body := verificationCodeBody("123456")
+	for _, want := range []string{"你的登录验证码", "验证码 10 分钟内有效", "123456"} {
+		if !strings.Contains(body, want) {
+			t.Errorf("body missing %q", want)
+		}
+	}
+	if strings.Contains(body, "Multica") {
+		t.Errorf("verification email should not carry upstream attribution: %s", body)
+	}
+}
+
+func TestInvitationEmailIsChineseWithoutAttribution(t *testing.T) {
+	p := buildInvitationParams(
+		"noreply@multica.ai",
+		"invitee@example.com",
+		"Alice",
+		"Acme",
+		"https://multica.ai/invite/abc",
+	)
+	if p.Subject != "Alice 邀请你加入 Acme 工作区" {
+		t.Errorf("unexpected subject: %q", p.Subject)
+	}
+	for _, want := range []string{"邀请你加入「Acme」", "接受邀请", "需要先登录"} {
+		if !strings.Contains(p.Html, want) {
+			t.Errorf("body missing %q", want)
+		}
+	}
+	if strings.Contains(p.Html, "Multica") {
+		t.Errorf("invitation email should not carry upstream attribution: %s", p.Html)
+	}
+}
+
 func TestBuildInvitationParams_SubjectStripsControls(t *testing.T) {
 	p := buildInvitationParams(
 		"noreply@multica.ai",
@@ -351,7 +385,7 @@ func TestBuildInvitationParams_SubjectStripsControls(t *testing.T) {
 	if strings.ContainsAny(p.Subject, "\r\n\t") {
 		t.Errorf("subject still contains control characters: %q", p.Subject)
 	}
-	if p.Subject != "Alice invited you to Acme on Tianlingling" {
+	if p.Subject != "Alice 邀请你加入 Acme 工作区" {
 		t.Errorf("unexpected subject: %q", p.Subject)
 	}
 }
@@ -382,9 +416,9 @@ func TestBuildInvitationParams_SubjectTruncated(t *testing.T) {
 		longWorkspace,
 		"https://multica.ai/invite/abc",
 	)
-	// Template: "Alice invited you to <ws> on Tianlingling"
+	// Template: "<inviter> 邀请你加入 <ws> 工作区"
 	// ws is capped at maxSubjectFieldRunes; overall subject should also be bounded.
-	maxExpected := len("Alice invited you to  on Tianlingling") + maxSubjectFieldRunes
+	maxExpected := utf8.RuneCountInString("Alice 邀请你加入  工作区") + maxSubjectFieldRunes
 	if runes := len([]rune(p.Subject)); runes > maxExpected {
 		t.Errorf("subject not bounded: %d runes, max %d: %q", runes, maxExpected, p.Subject)
 	}

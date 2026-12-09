@@ -33,6 +33,9 @@ func TestAccountDeletionCodeEmailStatesConsequencesBeforeTheCode(t *testing.T) {
 	if strings.Contains(body, "<script>") {
 		t.Fatal("workspace names must be escaped")
 	}
+	if strings.Contains(body, "Built on Multica") {
+		t.Error("account email should not carry upstream attribution")
+	}
 }
 
 func TestAccountDeletionEmailsFollowTheUsersLanguage(t *testing.T) {

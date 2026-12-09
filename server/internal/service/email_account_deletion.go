@@ -430,7 +430,6 @@ func accountEmailLayout(lang, preheader, rows, footerHTML string) string {
 	fmt.Fprintf(&b, `<tr><td style="padding:0 4px 16px 4px;font-size:18px;line-height:24px;font-weight:800;letter-spacing:-0.01em;color:%s;">天灵灵</td></tr>`, emailText)
 	fmt.Fprintf(&b, `<tr><td style="background:#ffffff;border:1px solid %s;border-radius:14px;padding:32px 32px 24px 32px;"><table role="presentation" width="100%%" cellspacing="0" cellpadding="0">%s</table></td></tr>`, emailBorder, rows)
 	fmt.Fprintf(&b, `<tr><td style="padding:16px 4px 0 4px;font-size:12px;line-height:18px;color:%s;">%s</td></tr>`, emailSubtle, footerHTML)
-	fmt.Fprintf(&b, `<tr><td style="padding:8px 4px 0 4px;font-size:12px;line-height:18px;color:%s;">%s</td></tr>`, emailSubtle, emailAttribution)
 	b.WriteString(`</table></td></tr></table></body></html>`)
 	return b.String()
 }
