@@ -987,7 +987,10 @@
       "search_placeholder": "ランタイムまたはマシンを検索",
       "groups": {
         "machines": "マシン",
-        "cloud": "クラウドサービス"
+        "cloud": "クラウドサービス",
+        "local": "ローカルコンピューター",
+        "remote": "リモートデバイス",
+        "cloud_agents": "クラウドエージェント"
       },
       "this_machine": "このマシン",
       "owner_you": "あなた",
@@ -1018,7 +1021,9 @@
       "member_fix": "管理者に対応を依頼してください",
       "footer_selected": "選択中：",
       "cancel": "キャンセル",
-      "next": "次へ"
+      "next": "次へ",
+      "remote_empty_hint": "サーバーやトンネル接続したコンピューターをつなぐと、そのランタイムをエージェントから使えます。",
+      "cloud_coming_soon_hint": "Qoder、Cursor、Claude Managed などのクラウドエージェントは近日公開です。"
     }
   },
   "intro": {

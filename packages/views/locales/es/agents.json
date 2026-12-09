@@ -359,7 +359,10 @@
       "search_placeholder": "Buscar runtimes o máquinas",
       "groups": {
         "machines": "Máquinas",
-        "cloud": "Servicios en la nube"
+        "cloud": "Servicios en la nube",
+        "local": "Ordenador local",
+        "remote": "Dispositivos remotos",
+        "cloud_agents": "Agentes en la nube"
       },
       "this_machine": "Esta máquina",
       "owner_you": "Tú",
@@ -393,7 +396,9 @@
       "member_fix": "Pide a un administrador que lo arregle",
       "footer_selected": "Seleccionado:",
       "cancel": "Cancelar",
-      "next": "Siguiente"
+      "next": "Siguiente",
+      "remote_empty_hint": "Conecta un servidor o un ordenador por túnel y sus runtimes estarán disponibles para los agentes.",
+      "cloud_coming_soon_hint": "Qoder, Cursor, Claude Managed y otros agentes en la nube estarán disponibles pronto."
     }
   },
   "create_dialog": {

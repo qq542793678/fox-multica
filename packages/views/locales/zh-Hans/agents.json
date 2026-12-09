@@ -370,7 +370,10 @@
       "search_placeholder": "搜索运行时或机器",
       "groups": {
         "machines": "机器",
-        "cloud": "云服务"
+        "cloud": "云服务",
+        "local": "本地电脑",
+        "remote": "远程设备",
+        "cloud_agents": "云服务 Agent"
       },
       "this_machine": "本机",
       "owner_you": "你",
@@ -401,7 +404,9 @@
       "member_fix": "需要管理员处理",
       "footer_selected": "已选：",
       "cancel": "取消",
-      "next": "下一步"
+      "next": "下一步",
+      "remote_empty_hint": "连接一台服务器或支持隧道的远程电脑后，它的运行时可以给智能体使用。",
+      "cloud_coming_soon_hint": "Qoder、Cursor、Claude Managed 等云端 Agent 即将推出"
     }
   },
   "create_dialog": {

@@ -987,7 +987,10 @@
       "search_placeholder": "런타임 또는 머신 검색",
       "groups": {
         "machines": "머신",
-        "cloud": "클라우드 서비스"
+        "cloud": "클라우드 서비스",
+        "local": "로컬 컴퓨터",
+        "remote": "원격 기기",
+        "cloud_agents": "클라우드 에이전트"
       },
       "this_machine": "이 머신",
       "owner_you": "나",
@@ -1018,7 +1021,9 @@
       "member_fix": "관리자에게 해결을 요청하세요",
       "footer_selected": "선택됨:",
       "cancel": "취소",
-      "next": "다음"
+      "next": "다음",
+      "remote_empty_hint": "서버나 터널로 연결한 컴퓨터를 연결하면 해당 런타임을 에이전트에서 사용할 수 있습니다.",
+      "cloud_coming_soon_hint": "Qoder, Cursor, Claude Managed 등 클라우드 에이전트가 곧 제공됩니다."
     }
   },
   "intro": {

@@ -370,7 +370,10 @@
       "search_placeholder": "搜尋執行時或機器",
       "groups": {
         "machines": "機器",
-        "cloud": "雲服務"
+        "cloud": "雲服務",
+        "local": "本地電腦",
+        "remote": "遠端裝置",
+        "cloud_agents": "雲端服務 Agent"
       },
       "this_machine": "本機",
       "owner_you": "你",
@@ -401,7 +404,9 @@
       "member_fix": "需要管理員處理",
       "footer_selected": "已選：",
       "cancel": "取消",
-      "next": "下一步"
+      "next": "下一步",
+      "remote_empty_hint": "連接一臺伺服器或支援隧道的遠端電腦後，它的執行環境可以給智慧體使用。",
+      "cloud_coming_soon_hint": "Qoder、Cursor、Claude Managed 等雲端 Agent 即將推出"
     }
   },
   "create_dialog": {

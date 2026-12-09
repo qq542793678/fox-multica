@@ -412,7 +412,10 @@
       "search_placeholder": "Поиск сред выполнения или машин",
       "groups": {
         "machines": "Машины",
-        "cloud": "Облачные сервисы"
+        "cloud": "Облачные сервисы",
+        "local": "Локальный компьютер",
+        "remote": "Удалённые устройства",
+        "cloud_agents": "Облачные агенты"
       },
       "this_machine": "Эта машина",
       "owner_you": "Вы",
@@ -452,7 +455,9 @@
       "more_harnesses_few": "Ещё {{count}}: {{names}}",
       "more_harnesses_many": "Ещё {{count}}: {{names}}",
       "hidden_remote_few": "Ещё {{count}} машины доступны только своим владельцам",
-      "hidden_remote_many": "Ещё {{count}} машин доступны только своим владельцам"
+      "hidden_remote_many": "Ещё {{count}} машин доступны только своим владельцам",
+      "remote_empty_hint": "Подключите сервер или компьютер через туннель, чтобы его среды выполнения стали доступны агентам.",
+      "cloud_coming_soon_hint": "Qoder, Cursor, Claude Managed и другие облачные агенты скоро появятся."
     }
   },
   "create_dialog": {

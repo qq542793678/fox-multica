@@ -530,7 +530,6 @@ export interface RuntimeChoiceListProps {
  */
 export function RuntimeChoiceList({
   local,
-  localAvailable,
   localStarting,
   remotes,
   hiddenRemoteCount,
@@ -558,23 +557,29 @@ export function RuntimeChoiceList({
   const searching = query.trim().length > 0;
   const q = query.trim().toLowerCase();
 
-  const devices = [...(local ? [local] : []), ...remotes];
-  const matchedDevices = searching
-    ? devices
+  const matchedLocal = local && searching ? filterDevice(local, query) : local;
+  const matchedRemotes = searching
+    ? remotes
         .map((device) => filterDevice(device, query))
         .filter((device): device is DeviceOption => device !== null)
-    : devices;
-  const showWebRow = !localAvailable && !searching;
+    : remotes;
+  const showWebRow = !local && !searching;
 
   const showQoder = !!qoder && !!qoderState && (!q || QODER_NAME.toLowerCase().includes(q));
-  const matchedCloud = cloud.filter((option) => harnessMatches(option, "", query));
-  const soon = COMING_SOON.filter((item) => !q || item.name.toLowerCase().includes(q));
+  const matchedCloud = cloudServicesEnabled
+    ? cloud.filter((option) => harnessMatches(option, "", query))
+    : [];
+  const soon = cloudServicesEnabled
+    ? COMING_SOON.filter((item) => !q || item.name.toLowerCase().includes(q))
+    : [];
 
-  const showMachines = matchedDevices.length > 0 || showWebRow || !searching;
-  const showCloud =
-    cloudServicesEnabled && (showQoder || matchedCloud.length > 0 || soon.length > 0);
+  const showLocalGroup = matchedLocal !== null || showWebRow;
+  const showRemoteGroup = !searching || matchedRemotes.length > 0;
+  const showCloudGroup = cloudServicesEnabled
+    ? !searching || showQoder || matchedCloud.length > 0 || soon.length > 0
+    : !searching;
 
-  if (!showMachines && !showCloud) {
+  if (!showLocalGroup && !showRemoteGroup && !showCloudGroup) {
     return (
       <div className="rounded-lg border border-dashed px-4 py-6 text-center text-label text-muted-foreground">
         {t(($) => $.creation_studio.runtime_step.no_match, { query })}
@@ -601,16 +606,46 @@ export function RuntimeChoiceList({
       : null;
   };
 
+  const renderMachine = (device: DeviceOption, starting: boolean) => {
+    const id = device.machine.id;
+    const ownerId = device.harnesses[0]?.runtime.owner_id ?? null;
+    const owner = device.machine.isCurrent
+      ? null
+      : ownerId && ownerId === currentUserId
+        ? t(($) => $.creation_studio.runtime_step.owner_you)
+        : ownerName(ownerId);
+    return (
+      <MachineBlock
+        key={id}
+        device={device}
+        open={isOpen(device)}
+        onToggle={() =>
+          setOpenOverrides((current) => new Map(current).set(id, !isOpen(device)))
+        }
+        showAll={showAllIds.has(id)}
+        onShowAll={() => setShowAllIds((current) => new Set(current).add(id))}
+        starting={starting}
+        query={query}
+        owner={owner}
+        selectedRuntimeId={selectedRuntimeId}
+        selectedNotice={noticeFor(device)}
+        onSelect={onSelect}
+      />
+    );
+  };
+
   return (
     <div className="divide-y overflow-hidden rounded-lg border bg-card">
-      {showMachines ? (
+      {showLocalGroup ? (
         <>
           <GroupHeader
-            icon={Monitor}
-            title={t(($) => $.creation_studio.runtime_step.groups.machines)}
-            count={matchedDevices.length}
+            icon={Laptop}
+            title={t(($) => $.creation_studio.runtime_step.groups.local)}
+            count={matchedLocal ? 1 : 0}
           />
-          {showWebRow ? (
+          {matchedLocal ? (
+            renderMachine(matchedLocal, localStarting)
+          ) : (
             <div className={cn(ROW, "min-h-12 py-2")}>
               <Tile>
                 <Laptop aria-hidden="true" className="size-3.5 text-muted-foreground" />
@@ -632,40 +667,25 @@ export function RuntimeChoiceList({
                 <Badge>{t(($) => $.creation_studio.runtime_step.coming_soon)}</Badge>
               )}
             </div>
-          ) : null}
-          {matchedDevices.map((device) => {
-            const id = device.machine.id;
-            const ownerId = device.harnesses[0]?.runtime.owner_id ?? null;
-            const owner = device.machine.isCurrent
-              ? null
-              : ownerId && ownerId === currentUserId
-                ? t(($) => $.creation_studio.runtime_step.owner_you)
-                : ownerName(ownerId);
-            return (
-              <MachineBlock
-                key={id}
-                device={device}
-                open={isOpen(device)}
-                onToggle={() =>
-                  setOpenOverrides((current) =>
-                    new Map(current).set(id, !isOpen(device)),
-                  )
-                }
-                showAll={showAllIds.has(id)}
-                onShowAll={() => setShowAllIds((current) => new Set(current).add(id))}
-                starting={device.machine.isCurrent && localStarting}
-                query={query}
-                owner={owner}
-                selectedRuntimeId={selectedRuntimeId}
-                selectedNotice={noticeFor(device)}
-                onSelect={onSelect}
-              />
-            );
-          })}
+          )}
+        </>
+      ) : null}
+      {showRemoteGroup ? (
+        <>
+          <GroupHeader
+            icon={Monitor}
+            title={t(($) => $.creation_studio.runtime_step.groups.remote)}
+            count={matchedRemotes.length}
+          />
+          {matchedRemotes.map((device) => renderMachine(device, false))}
           {!searching ? (
-            <div className={cn(ROW, "h-10 text-caption text-muted-foreground")}>
-              {hiddenRemoteCount > 0 ? (
-                <span className="flex min-w-0 items-center gap-1.5">
+            <div className={cn(ROW, "min-h-10 gap-2 py-2 text-caption text-muted-foreground")}>
+              {matchedRemotes.length === 0 ? (
+                <span className="min-w-0 flex-1 truncate">
+                  {t(($) => $.creation_studio.runtime_step.remote_empty_hint)}
+                </span>
+              ) : hiddenRemoteCount > 0 ? (
+                <span className="flex min-w-0 flex-1 items-center gap-1.5">
                   <Lock aria-hidden="true" className="size-3 shrink-0" />
                   <span className="truncate">
                     {t(($) => $.creation_studio.runtime_step.hidden_remote, {
@@ -686,58 +706,80 @@ export function RuntimeChoiceList({
           ) : null}
         </>
       ) : null}
-      {showCloud ? (
+      {showCloudGroup ? (
         <>
           <GroupHeader
             icon={Cloud}
-            title={t(($) => $.creation_studio.runtime_step.groups.cloud)}
-            count={(showQoder ? 1 : 0) + matchedCloud.length}
+            title={t(($) =>
+              cloudServicesEnabled
+                ? $.creation_studio.runtime_step.groups.cloud
+                : $.creation_studio.runtime_step.groups.cloud_agents,
+            )}
+            count={cloudServicesEnabled ? (showQoder ? 1 : 0) + matchedCloud.length : 0}
           />
-          {showQoder && qoder && qoderState ? (
-            <QoderRow
-              connection={qoder}
-              state={qoderState}
-              selected={qoderSelected}
-              canManage={canManage}
-              query={query}
-              onSelect={onSelectQoder}
-              onConnect={onConnectQoder}
-              onManage={onManageQoder}
-            />
-          ) : null}
-          {matchedCloud.map((option) => (
-            <HarnessRow
-              key={option.runtime.id}
-              option={option}
-              query={query}
-              selected={option.runtime.id === selectedRuntimeId}
-              indent={false}
-              onSelect={() => onSelect(option.runtime.id)}
-            />
-          ))}
-          {soon.map((item) => (
-            <div
-              key={item.provider}
-              aria-disabled="true"
-              className={cn(ROW, "min-h-13 py-2 text-muted-foreground")}
-            >
+          {cloudServicesEnabled ? (
+            <>
+              {showQoder && qoder && qoderState ? (
+                <QoderRow
+                  connection={qoder}
+                  state={qoderState}
+                  selected={qoderSelected}
+                  canManage={canManage}
+                  query={query}
+                  onSelect={onSelectQoder}
+                  onConnect={onConnectQoder}
+                  onManage={onManageQoder}
+                />
+              ) : null}
+              {matchedCloud.map((option) => (
+                <HarnessRow
+                  key={option.runtime.id}
+                  option={option}
+                  query={query}
+                  selected={option.runtime.id === selectedRuntimeId}
+                  indent={false}
+                  onSelect={() => onSelect(option.runtime.id)}
+                />
+              ))}
+              {soon.map((item) => (
+                <div
+                  key={item.provider}
+                  aria-disabled="true"
+                  className={cn(ROW, "min-h-13 py-2 text-muted-foreground")}
+                >
+                  <Radio checked={false} disabled />
+                  <Tile>
+                    <ProviderLogo
+                      provider={item.provider}
+                      className="size-4 opacity-50 grayscale"
+                    />
+                  </Tile>
+                  <span className="min-w-0 flex-1">
+                    <span className="block truncate text-body">
+                      <Highlight text={item.name} query={query} />
+                    </span>
+                    <span className="block truncate text-caption text-faint-foreground">
+                      {t(($) => $.creation_studio.runtime_step.hosted_by, {
+                        vendor: item.vendor,
+                      })}
+                    </span>
+                  </span>
+                  <Badge>{t(($) => $.creation_studio.runtime_step.coming_soon)}</Badge>
+                </div>
+              ))}
+            </>
+          ) : (
+            <div className={cn(ROW, "min-h-13 py-2 text-muted-foreground")}>
               <Radio checked={false} disabled />
               <Tile>
-                <ProviderLogo provider={item.provider} className="size-4 opacity-50 grayscale" />
+                <Cloud aria-hidden="true" className="size-4 opacity-50" />
               </Tile>
-              <span className="min-w-0 flex-1">
-                <span className="block truncate text-body">
-                  <Highlight text={item.name} query={query} />
-                </span>
-                <span className="block truncate text-caption text-faint-foreground">
-                  {t(($) => $.creation_studio.runtime_step.hosted_by, {
-                    vendor: item.vendor,
-                  })}
-                </span>
+              <span className="min-w-0 flex-1 text-label">
+                {t(($) => $.creation_studio.runtime_step.cloud_coming_soon_hint)}
               </span>
               <Badge>{t(($) => $.creation_studio.runtime_step.coming_soon)}</Badge>
             </div>
-          ))}
+          )}
         </>
       ) : null}
     </div>

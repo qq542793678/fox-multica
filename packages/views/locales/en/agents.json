@@ -384,7 +384,10 @@
       "search_placeholder": "Search runtimes or machines",
       "groups": {
         "machines": "Machines",
-        "cloud": "Cloud services"
+        "cloud": "Cloud services",
+        "local": "Local computer",
+        "remote": "Remote devices",
+        "cloud_agents": "Cloud agents"
       },
       "this_machine": "This machine",
       "owner_you": "You",
@@ -418,7 +421,9 @@
       "member_fix": "Ask an admin to fix it",
       "footer_selected": "Selected:",
       "cancel": "Cancel",
-      "next": "Next"
+      "next": "Next",
+      "remote_empty_hint": "Connect a server or a tunneled computer and its runtimes become available to agents.",
+      "cloud_coming_soon_hint": "Qoder, Cursor, Claude Managed and other cloud agents are coming soon."
     }
   },
   "create_dialog": {

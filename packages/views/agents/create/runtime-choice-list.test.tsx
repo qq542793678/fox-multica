@@ -184,11 +184,27 @@ describe("RuntimeChoiceList", () => {
       .toBe("not_configured");
   });
 
-  it("hides the cloud services group until it is opened", () => {
+  it("groups runtimes into local computer, remote devices and cloud agents", () => {
     mount();
-    expect(screen.queryByText("Cloud services")).not.toBeInTheDocument();
+    expect(screen.getByText("Local computer")).toBeInTheDocument();
+    expect(screen.getByText("Remote devices")).toBeInTheDocument();
+    expect(screen.getByText("Cloud agents")).toBeInTheDocument();
+  });
+
+  it("shows cloud agents as coming soon until the service opens", () => {
+    mount();
+    expect(screen.getByText(/other cloud agents are coming soon/)).toBeInTheDocument();
     expect(screen.queryByText("Qoder Cloud Agents")).not.toBeInTheDocument();
     expect(screen.queryByText("Cursor Cloud Agents")).not.toBeInTheDocument();
+  });
+
+  it("offers a connect entry when no remote device is connected", () => {
+    const props = mount({ local: null, remotes: [] });
+    fireEvent.click(screen.getByRole("button", { name: "Connect a machine" }));
+    expect(props.onAddRemote).toHaveBeenCalledOnce();
+    expect(
+      screen.getByText(/Connect a server or a tunneled computer/),
+    ).toBeInTheDocument();
   });
 
   it("offers coming soon instead of a desktop download on web", () => {
@@ -196,7 +212,7 @@ describe("RuntimeChoiceList", () => {
     expect(
       screen.queryByRole("link", { name: /Download desktop/ }),
     ).not.toBeInTheDocument();
-    expect(screen.getByText("Coming soon")).toBeInTheDocument();
+    expect(screen.getAllByText("Coming soon").length).toBeGreaterThan(0);
   });
 
   it("says so when nothing matches the search", () => {
