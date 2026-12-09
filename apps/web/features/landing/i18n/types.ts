@@ -4,7 +4,9 @@ export { docsHrefForLocale } from "@/lib/docs-href";
 export type Locale = SupportedLocale;
 export type LandingDictionaryLocale = "en" | "zh" | "ko" | "ja";
 
-export const locales: Locale[] = ["en", "zh-Hans", "ko", "ja"];
+// Japanese and Korean dictionaries are kept for later, but the switcher only
+// offers the two languages this site currently maintains.
+export const locales: Locale[] = ["en", "zh-Hans"];
 
 export const localeLabels: Record<Locale, string> = {
   en: "English",
@@ -15,7 +17,7 @@ export const localeLabels: Record<Locale, string> = {
   ko: "\ud55c\uad6d\uc5b4",
   ja: "\u65e5\u672c\u8a9e",
   // The landing dictionary has no French, Spanish, Russian or Brazilian Portuguese variant yet.
-  // `locales` above still offers four languages; these labels satisfy the Record type.
+  // `locales` above only offers the maintained languages; these labels satisfy the Record type.
   fr: "FR",
   es: "ES",
   ru: "\u0420\u0443\u0441\u0441\u043a\u0438\u0439",
