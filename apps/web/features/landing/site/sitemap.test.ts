@@ -21,7 +21,7 @@ const landingRoutes = resolve(__dirname, "../../../app/(landing)");
 
 const internalLinks = (links: SiteLink[]) => links.filter((link) => !link.external);
 const navLinks = (isLive?: (href: string) => boolean) =>
-  buildFooterGroups("/docs", nav, isLive).flatMap((group) => group.links);
+  buildFooterGroups(nav, isLive).flatMap((group) => group.links);
 
 describe("site map", () => {
   it("points every internal footer link at a served route", () => {
@@ -57,14 +57,14 @@ describe("site map", () => {
     for (const link of internalLinks(navLinks())) {
       expect(isLiveRoute(link.href), `${link.label} → ${link.href}`).toBe(true);
     }
-    expect(buildFooterGroups("/docs", nav).map((group) => group.title)).toEqual([nav.resources]);
+    expect(buildFooterGroups(nav).map((group) => group.title)).toEqual([nav.resources]);
   });
 
   it("drops a footer column once none of its pages are released", () => {
     const onlyDesktop = (href: string) => href === "/product/desktop";
-    const product = buildFooterGroups("/docs", nav, onlyDesktop).find((group) => group.title === nav.product);
+    const product = buildFooterGroups(nav, onlyDesktop).find((group) => group.title === nav.product);
     expect(product?.links.map((link) => link.href)).toEqual(["/product/desktop"]);
-    expect(buildFooterGroups("/docs", nav, () => false).find((group) => group.title === nav.product)).toBeUndefined();
+    expect(buildFooterGroups(nav, () => false).find((group) => group.title === nav.product)).toBeUndefined();
   });
 
   it("takes withdrawn pages out of the footer while keeping their routes", () => {
@@ -79,10 +79,8 @@ describe("site map", () => {
     expect(liveMetadata("/about", metadata)).toBe(metadata);
   });
 
-  it.each(["/docs", "/docs/zh", "/docs/ja"])("links documentation to the %s docs", (docsHref) => {
-    const footerDocs = buildFooterGroups(docsHref, nav)
-      .flatMap((group) => group.links)
-      .find((link) => link.label === "Documentation");
-    expect(footerDocs?.href).toBe(docsHref);
+  it("keeps documentation out of the footer until a docs site ships", () => {
+    const labels = buildFooterGroups(nav).flatMap((group) => group.links.map((link) => link.label));
+    expect(labels).not.toContain(nav.documentation);
   });
 });

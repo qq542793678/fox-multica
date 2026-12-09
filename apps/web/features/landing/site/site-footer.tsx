@@ -5,7 +5,7 @@ import Link from "@/features/landing/components/landing-link";
 import { Globe } from "@multica/ui/icons";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@multica/ui/components/ui/select";
 import { cn } from "@multica/ui/lib/utils";
-import { docsHrefForLocale, localeLabels, locales, useLocale, type Locale } from "../i18n";
+import { localeLabels, locales, useLocale, type Locale } from "../i18n";
 import { MulticaWordmark } from "@multica/ui/components/common/multica-wordmark";
 import { ATTRIBUTION_HREF, ATTRIBUTION_TEXT } from "@multica/ui/lib/attribution";
 import { Container, SiteTextLink, focusRing } from "./primitives";
@@ -19,7 +19,7 @@ const WIDE_COLUMNS: Record<number, string> = { 3: "lg:grid-cols-3", 4: "lg:grid-
 export function SiteFooter() {
   const { locale, setLocale, t } = useLocale();
   const labels = t.site.footer;
-  const groups = useMemo(() => buildFooterGroups(docsHrefForLocale(locale), t.site.nav), [locale, t]);
+  const groups = useMemo(() => buildFooterGroups(t.site.nav), [t]);
 
   return (
     <footer className="border-t border-site-rule bg-site-canvas text-site-ink">

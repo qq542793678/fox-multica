@@ -159,7 +159,7 @@ function released(groups: SiteLinkGroup[], isLive: IsLive): SiteLinkGroup[] {
     .filter((group) => group.links.length > 0);
 }
 
-export function buildFooterGroups(docsHref: string, nav: NavLabels, isLive: IsLive = isLiveRoute): SiteLinkGroup[] {
+export function buildFooterGroups(nav: NavLabels, isLive: IsLive = isLiveRoute): SiteLinkGroup[] {
   const pick = (groups: PageGroup[], slugs: string[], href: (slug: string) => string) =>
     slugs.map((slug) => {
       const page = findPage(groups, slug);
@@ -189,10 +189,7 @@ export function buildFooterGroups(docsHref: string, nav: NavLabels, isLive: IsLi
       },
       {
         title: nav.resources,
-        links: [
-          { label: nav.documentation, href: docsHref, external: true },
-          { label: nav.changelog, href: "/changelog" },
-        ],
+        links: [{ label: nav.changelog, href: "/changelog" }],
       },
     ],
     isLive,
