@@ -162,23 +162,36 @@ describe("RuntimesPage", () => {
   });
 
   it("leaves right-click alone on rows without a menu", () => {
-    renderPage();
-    const qoderRow = screen
-      .getByRole("button", { name: "Connect" })
+    renderPage({ connection: qoder({ configured: true, enabled: true, status: "online" }) });
+    const comingSoonRow = screen
+      .getByText("Cursor Cloud Agents")
       .closest<HTMLElement>('[role="row"]')!;
     // fireEvent returns false when a handler called preventDefault().
-    expect(fireEvent.contextMenu(within(qoderRow).getByText("Qoder Cloud Agents"))).toBe(true);
-    expect(qoderRow).not.toHaveAttribute("data-menu-open");
+    expect(fireEvent.contextMenu(within(comingSoonRow).getByText("Cursor Cloud Agents"))).toBe(
+      true,
+    );
+    expect(comingSoonRow).not.toHaveAttribute("data-menu-open");
   });
 
-  it("lists machines and cloud services in one table", () => {
+  it("hides cloud services until one is connected", () => {
     renderPage();
+
+    expect(screen.getByText("Machines")).toBeInTheDocument();
+    expect(screen.getByText("dev-machine.local")).toBeInTheDocument();
+    expect(screen.queryByText("Cloud services")).not.toBeInTheDocument();
+    expect(screen.queryByText("Qoder Cloud Agents")).not.toBeInTheDocument();
+    expect(screen.queryByText("Cursor Cloud Agents")).not.toBeInTheDocument();
+    expect(screen.queryByText("Claude Managed Agents")).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Connect" })).not.toBeInTheDocument();
+  });
+
+  it("shows connected cloud services alongside machines", () => {
+    renderPage({ connection: qoder({ configured: true, enabled: true, status: "online" }) });
 
     expect(screen.getByText("Machines")).toBeInTheDocument();
     expect(screen.getByText("Cloud services")).toBeInTheDocument();
     expect(screen.getByText("dev-machine.local")).toBeInTheDocument();
-    expect(screen.getByText("Not connected")).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Connect" })).toBeInTheDocument();
+    expect(screen.getByText("Qoder Cloud Agents")).toBeInTheDocument();
     expect(screen.getByText("Cursor Cloud Agents")).toBeInTheDocument();
     expect(screen.getByText("Claude Managed Agents")).toBeInTheDocument();
   });
@@ -348,7 +361,7 @@ describe("RuntimesPage", () => {
       });
       expect(screen.getByText("dev-machine.local")).toBeInTheDocument();
       expect(screen.queryAllByText("Qoder Cloud Agents")).toHaveLength(
-        1,
+        connection.configured ? 1 : 0,
       );
       await user.click(screen.getByRole("button", { name: /All runtimes/ }));
       expect(

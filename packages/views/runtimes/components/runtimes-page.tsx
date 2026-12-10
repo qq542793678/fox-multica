@@ -325,6 +325,9 @@ export function RuntimesPage({
     visibleComingSoon.length === 0;
 
   const configuredCloudCount = qoderConfigured ? 1 : 0;
+  // Keep the cloud category out of the way until at least one cloud service is
+  // actually connected. The add menu still exposes the connect entrypoints.
+  const showCloudGroup = configuredCloudCount > 0;
   const totalCount = machineList.length + configuredCloudCount;
   const onlineCount =
     machineList.filter((machine) => machine.health === "online").length +
@@ -470,12 +473,16 @@ export function RuntimesPage({
           count: machineList.length,
           rows: machineRows,
         },
-        {
-          key: "cloud",
-          label: t(($) => $.page.groups.cloud.title),
-          count: configuredCloudCount,
-          rows: cloudRows,
-        },
+        ...(showCloudGroup
+          ? [
+              {
+                key: "cloud",
+                label: t(($) => $.page.groups.cloud.title),
+                count: configuredCloudCount,
+                rows: cloudRows,
+              },
+            ]
+          : []),
       ];
   const rowHref = (row: RuntimeRow) =>
     row.kind === "machine"
