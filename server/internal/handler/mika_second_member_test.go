@@ -7,7 +7,10 @@ import (
 	"net/http/httptest"
 	"testing"
 
+	"github.com/multica-ai/multica/server/internal/middleware"
 	"github.com/multica-ai/multica/server/internal/service"
+	"github.com/multica-ai/multica/server/internal/util"
+	db "github.com/multica-ai/multica/server/pkg/db/generated"
 )
 
 // addSecondWorkspaceMember creates another member of the handler test
@@ -39,6 +42,25 @@ func addSecondWorkspaceMember(t *testing.T, email string) string {
 func createMikaAs(t *testing.T, userID string, body any) *httptest.ResponseRecorder {
 	t.Helper()
 	req := withChatTestWorkspaceCtx(t, newRequestAs(userID, "POST", "/api/agents/mika", body))
+	w := httptest.NewRecorder()
+	testHandler.CreateMikaAgent(w, req)
+	return w
+}
+
+// createMikaAsMember stamps the caller's own member row. createMikaAs above
+// always stamps the fixture user's row, so it cannot express a request from a
+// second member even though its userID header says otherwise.
+func createMikaAsMember(t *testing.T, userID string, body any) *httptest.ResponseRecorder {
+	t.Helper()
+	member, err := testHandler.Queries.GetMemberByUserAndWorkspace(context.Background(), db.GetMemberByUserAndWorkspaceParams{
+		UserID:      util.MustParseUUID(userID),
+		WorkspaceID: util.MustParseUUID(testWorkspaceID),
+	})
+	if err != nil {
+		t.Fatalf("load member row for %s: %v", userID, err)
+	}
+	req := newRequestAs(userID, "POST", "/api/agents/mika", body)
+	req = req.WithContext(middleware.SetMemberContext(req.Context(), testWorkspaceID, member))
 	w := httptest.NewRecorder()
 	testHandler.CreateMikaAgent(w, req)
 	return w
@@ -229,5 +251,49 @@ func TestCreateMikaAgent_SessionIsPerMemberAndStable(t *testing.T) {
 	}
 	if count != 1 {
 		t.Fatalf("expected exactly 1 onboarding session for the member, got %d", count)
+	}
+}
+
+// A workspace's 小精灵 is often provisioned by whichever account owns the only
+// runtime, and that runtime stays private to it. Another member must still get
+// the existing agent: runtime access gates provisioning a new binding, not
+// using an agent the workspace already has.
+func TestCreateMikaAgent_ExistingAgentDoesNotRequireRuntimeAccess(t *testing.T) {
+	if testHandler == nil {
+		t.Skip("database not available")
+	}
+	cleanupMika(t)
+
+	runtimeOwner := addSecondWorkspaceMember(t, "mika-private-runtime-owner@multica.test")
+	var runtimeID string
+	if err := testPool.QueryRow(context.Background(), `
+		INSERT INTO agent_runtime (
+			workspace_id, daemon_id, name, runtime_mode, provider, status, device_info, metadata, owner_id, last_seen_at
+		)
+		VALUES ($1, NULL, 'Mika Private Runtime', 'cloud', 'multica_agent', 'online', '', '{}'::jsonb, $2, now())
+		RETURNING id
+	`, testWorkspaceID, runtimeOwner).Scan(&runtimeID); err != nil {
+		t.Fatalf("create private runtime: %v", err)
+	}
+	t.Cleanup(func() {
+		testPool.Exec(context.Background(),
+			`DELETE FROM agent WHERE workspace_id = $1 AND system_key = $2`,
+			testWorkspaceID, service.MikaSystemKey)
+		testPool.Exec(context.Background(), `DELETE FROM agent_runtime WHERE id = $1`, runtimeID)
+	})
+
+	provisioned := createMikaAsMember(t, runtimeOwner, map[string]any{"runtime_id": runtimeID, "language": "en"})
+	if provisioned.Code != http.StatusCreated {
+		t.Fatalf("runtime owner provisioning 小精灵: expected 201, got %d: %s", provisioned.Code, provisioned.Body.String())
+	}
+
+	// The fixture user is the workspace owner but neither this runtime's owner
+	// nor on its share list, so RuntimeAllowsUser refuses a new binding.
+	joined := createMikaAsMember(t, testUserID, map[string]any{"runtime_id": runtimeID, "language": "en"})
+	if joined.Code != http.StatusOK {
+		t.Fatalf("member reusing the existing 小精灵: expected 200, got %d: %s", joined.Code, joined.Body.String())
+	}
+	if got := decodeMika(t, joined); got.SystemKey != service.MikaSystemKey {
+		t.Fatalf("member did not get the workspace 小精灵: %+v", got)
 	}
 }

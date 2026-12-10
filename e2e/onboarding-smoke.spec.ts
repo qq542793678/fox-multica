@@ -41,7 +41,7 @@ test("onboarding — welcome → about you (answer path)", async ({ page }, test
   await expect(page.locator('[data-slot="stepper-title"]')).toHaveText([
     "About you",
     "Workspace",
-    "Meet Mika",
+    "Meet 小精灵",
   ]);
   await expect(
     page.locator('[aria-current="step"]').filter({ hasText: "About you" }),
@@ -64,11 +64,11 @@ test("onboarding — welcome → about you (answer path)", async ({ page }, test
   await page.screenshot({ path: testInfo.outputPath("03-workspace.png") });
 
   // 4. Runtime step — the rail should now show two completed steps and mark
-  //    "Meet Mika" current.
+  //    "Meet 小精灵" current.
   await page.getByRole("textbox").first().fill(`Rail QA ${Date.now()}`);
   await page.getByRole("button", { name: /^Create /i }).click();
   await expect(
-    page.locator('[aria-current="step"]').filter({ hasText: "Meet Mika" }),
+    page.locator('[aria-current="step"]').filter({ hasText: "Meet 小精灵" }),
   ).toBeVisible({ timeout: 20000 });
   await page.waitForTimeout(800);
   await page.screenshot({ path: testInfo.outputPath("06-runtime.png") });

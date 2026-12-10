@@ -121,7 +121,7 @@ func blockingAgentRemedies(classes map[blockingAgentClass]bool, scope blockingAg
 			target = "a runtime that this profile does not provide"
 		}
 		out = append(out, fmt.Sprintf(
-			"Mika can be archived, or moved: open Mika's agent page and bind it to %s.",
+			"小精灵 can be archived, or moved: open 小精灵's agent page and bind it to %s.",
 			target,
 		))
 	}

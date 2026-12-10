@@ -66,11 +66,11 @@
     }
   },
   "mika_setup": {
-    "title": "运行时已准备好，和 Mika 开始。",
-    "description": "让 Mika 帮你安排任务和协调智能体。",
-    "action": "和 Mika 开始",
-    "failed": "无法启动 Mika",
-    "dialog_title": "让 Mika 在哪个运行时上运行？",
+    "title": "运行时已准备好，和 小精灵 开始。",
+    "description": "让 小精灵 帮你安排任务和协调智能体。",
+    "action": "和 小精灵 开始",
+    "failed": "无法启动 小精灵",
+    "dialog_title": "让 小精灵 在哪个运行时上运行？",
     "cancel": "取消"
   },
   "machine": {

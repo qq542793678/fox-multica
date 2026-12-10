@@ -783,7 +783,7 @@ describe("AgentDetailPage DM button", () => {
 });
 
 describe("AgentDetailPage more actions", () => {
-  it("offers Archive for Mika and says the Mika prompt stops", async () => {
+  it("offers Archive for 小精灵 and says the 小精灵 prompt stops", async () => {
     agentsRef.current = [{ ...baseAgent, system_key: "mika" }];
     membersRef.current = [{ user_id: "user-1", role: "admin" }];
     renderPage();
@@ -793,7 +793,7 @@ describe("AgentDetailPage more actions", () => {
       within(openMoreActions()).getByRole("menuitem", { name: "Archive agent" }),
     );
     expect(
-      await screen.findByText(/"Start with Mika" prompt won't appear again/),
+      await screen.findByText(/"Start with 小精灵" prompt won't appear again/),
     ).toBeInTheDocument();
   });
 

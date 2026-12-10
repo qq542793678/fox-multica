@@ -115,7 +115,7 @@
     "cancel_dialog_confirm": "Cancelar todas las ejecuciones",
     "archive_dialog_title": "¿Archivar \"{{name}}\"?",
     "archive_dialog_description": "El agente no podrá asignarse ni mencionarse, y sus ejecuciones activas se cancelarán. Todo el historial se conserva y podrás restaurarlo más tarde.",
-    "archive_dialog_mika_note": " La sugerencia «Empezar con Mika» no volverá a aparecer hasta que restaures a Mika.",
+    "archive_dialog_mika_note": " La sugerencia «Empezar con 小精灵» no volverá a aparecer hasta que restaures a 小精灵.",
     "archive_dialog_cancel": "Cancelar",
     "archive_dialog_confirm": "Archivar",
     "set_access_applies_to_one": "Se aplica a {{count}} agente.",

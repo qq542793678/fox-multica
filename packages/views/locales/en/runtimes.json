@@ -66,11 +66,11 @@
     }
   },
   "mika_setup": {
-    "title": "Your runtime is ready. Start with Mika.",
-    "description": "Let Mika organize work and coordinate agents.",
-    "action": "Start with Mika",
-    "failed": "Couldn't start Mika",
-    "dialog_title": "Where should Mika run?",
+    "title": "Your runtime is ready. Start with 小精灵.",
+    "description": "Let 小精灵 organize work and coordinate agents.",
+    "action": "Start with 小精灵",
+    "failed": "Couldn't start 小精灵",
+    "dialog_title": "Where should 小精灵 run?",
     "cancel": "Cancel"
   },
   "machine": {

@@ -34,14 +34,14 @@ const session = {
   id: "session-1",
   workspace_id: "ws-1",
   agent_id: "agent-1",
-  title: "Getting started with Mika",
+  title: "Getting started with 小精灵",
   status: "active",
 } as ChatSession;
 
 const input = {
   workspaceSlug: "venus",
   runtimeId: "runtime-1",
-  title: "Getting started with Mika",
+  title: "Getting started with 小精灵",
   language: "en",
 } as const;
 
@@ -70,7 +70,7 @@ describe("bootstrapMika", () => {
       {
         runtime_id: "runtime-1",
         language: "en",
-        session_title: "Getting started with Mika",
+        session_title: "Getting started with 小精灵",
       },
       "venus",
     );

@@ -403,7 +403,7 @@ func TestDeleteRuntimeProfile_MikaBlockerGetsItsOwnRemedy(t *testing.T) {
 	if strings.Contains(msg, "can be reassigned or archived") || strings.Contains(msg, "Reassign or archive them first.") {
 		t.Fatalf("the generic reassign-or-archive clause does not apply to Mika: %s", msg)
 	}
-	if !strings.Contains(msg, "Mika can be archived") {
+	if !strings.Contains(msg, "小精灵 can be archived") {
 		t.Fatalf("refusal must say Mika can be archived, got: %s", msg)
 	}
 	// Scoped for a profile delete — moving Mika to a sibling runtime of the
@@ -450,7 +450,7 @@ func TestDeleteRuntimeProfile_MixedBlockersGiveEachItsOwnRemedy(t *testing.T) {
 
 	for _, want := range []string{
 		"Reassign or archive them first.",
-		"Mika can be archived, or moved",
+		"小精灵 can be archived, or moved",
 	} {
 		if !strings.Contains(msg, want) {
 			t.Fatalf("mixed refusal missing %q, got: %s", want, msg)
@@ -536,7 +536,7 @@ func TestDeleteAgentRuntime_OfflineInstanceHeldByMikaGetsMikasOwnRemedy(t *testi
 	if strings.Contains(msg, "can be reassigned or archived") || strings.Contains(msg, "Reassign or archive them first.") {
 		t.Fatalf("the generic reassign-or-archive clause does not apply to Mika: %s", msg)
 	}
-	if !strings.Contains(msg, "Mika can be archived") {
+	if !strings.Contains(msg, "小精灵 can be archived") {
 		t.Fatalf("instance refusal must say Mika can be archived, got: %s", msg)
 	}
 	if !strings.Contains(msg, "bind it to another runtime") {
@@ -583,7 +583,7 @@ func TestDeleteRuntimeProfile_RemedyCoversBlockersBeyondTheSample(t *testing.T) 
 	body := deleteProfileExpectingConflict(t, ctx, profileID)
 	msg := conflictMessage(t, body)
 
-	if !strings.Contains(msg, "Mika can be archived") {
+	if !strings.Contains(msg, "小精灵 can be archived") {
 		t.Fatalf("Mika is blocker #21 and must still be reported, got: %s", msg)
 	}
 	if !strings.Contains(msg, "a runtime that this profile does not provide") {
@@ -1070,7 +1070,7 @@ func TestMikaRemedyMatchesWhatMikaCanDo(t *testing.T) {
 	if got, _ := body["active_agent_count"].(float64); int(got) != 0 {
 		t.Fatalf("after the rebind the source should hold no agents, got %v", got)
 	}
-	if msg := conflictMessage(t, body); strings.Contains(msg, "Mika can be archived") {
+	if msg := conflictMessage(t, body); strings.Contains(msg, "小精灵 can be archived") {
 		t.Fatalf("Mika moved away but is still named as a blocker: %s", msg)
 	}
 }

@@ -108,7 +108,7 @@
     "cancel_dialog_confirm": "取消全部執行",
     "archive_dialog_title": "歸檔\"{{name}}\"？",
     "archive_dialog_description": "歸檔後這個 AI 代理將無法被分配或提及，進行中的執行會被取消。所有歷史會被保留，可以稍後恢復。",
-    "archive_dialog_mika_note": "恢復 Mika 之前，不會再出現「和 Mika 開始」的提示。",
+    "archive_dialog_mika_note": "恢復 小精灵 之前，不會再出現「和 小精灵 開始」的提示。",
     "archive_dialog_cancel": "取消",
     "archive_dialog_confirm": "歸檔",
     "set_access_applies_to_other": "將應用於 {{count}} 個 AI 代理。"
