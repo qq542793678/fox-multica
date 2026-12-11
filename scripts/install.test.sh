@@ -918,6 +918,8 @@ STUB
     MULTICA_TEST_ARCHIVE="$tmp/multica.tar.gz" \
     MULTICA_TEST_CURL_LOG="$tmp/curl.log" \
     MULTICA_CLI_RELEASE_BASE_URL="https://mirror.example.com/cli/" \
+    MULTICA_SERVER_URL="https://api.example.test" \
+    MULTICA_APP_URL="https://app.example.test" \
     bash "$ROOT_DIR/scripts/install.sh" >"$tmp/install.out" 2>"$tmp/install.err"; then
     echo "install.sh with MULTICA_CLI_RELEASE_BASE_URL exited non-zero" >&2
     cat "$tmp/install.out" >&2 || true
@@ -943,6 +945,21 @@ STUB
   if grep -q "github.com" "$tmp/curl.log"; then
     echo "mirror install must not contact GitHub" >&2
     cat "$tmp/curl.log" >&2
+    return 1
+  fi
+  if ! grep -Fq "multica setup self-host --server-url https://api.example.test --app-url https://app.example.test" "$tmp/install.out"; then
+    echo "expected the next-step block to show the configured self-host setup command" >&2
+    cat "$tmp/install.out" >&2 || true
+    return 1
+  fi
+  if grep -q "Connect to Multica Cloud" "$tmp/install.out"; then
+    echo "did not expect the hosted-cloud setup hint when MULTICA_SERVER_URL is set" >&2
+    cat "$tmp/install.out" >&2 || true
+    return 1
+  fi
+  if grep -q "Install the server first" "$tmp/install.out"; then
+    echo "did not expect the GitHub --with-server hint on a CLI mirror install" >&2
+    cat "$tmp/install.out" >&2 || true
     return 1
   fi
 }

@@ -595,13 +595,24 @@ run_default() {
   printf "\n"
   printf "  ${BOLD}Next: configure your environment${RESET}\n"
   printf "\n"
-  printf "     ${CYAN}multica setup${RESET}                # Connect to Multica Cloud (multica.ai)\n"
-  printf "     ${CYAN}multica setup self-host${RESET}       # Connect to a self-hosted server\n"
+  # A self-hosted entry point pins MULTICA_SERVER_URL/MULTICA_APP_URL for the
+  # CLI; show the matching setup command instead of the hosted-cloud default.
+  if [ -n "${MULTICA_SERVER_URL:-}" ]; then
+    printf "     ${CYAN}multica setup self-host --server-url %s --app-url %s${RESET}\n" \
+      "$MULTICA_SERVER_URL" "${MULTICA_APP_URL:-}"
+  else
+    printf "     ${CYAN}multica setup${RESET}                # Connect to Multica Cloud (multica.ai)\n"
+    printf "     ${CYAN}multica setup self-host${RESET}       # Connect to a self-hosted server\n"
+  fi
   printf "\n"
   print_remote_server_token_hint
-  printf "  ${BOLD}Self-hosting?${RESET} Install the server first:\n"
-  printf "     curl -fsSL https://raw.githubusercontent.com/multica-ai/multica/main/scripts/install.sh | bash -s -- --with-server\n"
-  printf "\n"
+  # The CLI mirror ships binaries only; provisioning a server still needs the
+  # upstream repository, so only offer the source-based hint from GitHub.
+  if [ -z "$CLI_RELEASE_BASE_URL" ]; then
+    printf "  ${BOLD}Self-hosting?${RESET} Install the server first:\n"
+    printf "     curl -fsSL https://raw.githubusercontent.com/multica-ai/multica/main/scripts/install.sh | bash -s -- --with-server\n"
+    printf "\n"
+  fi
 }
 
 # ---------------------------------------------------------------------------

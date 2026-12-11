@@ -74,7 +74,7 @@ describe("CliInstallCommand", () => {
 
     expect(
       screen.getByText(
-        "curl -fsSL https://downloads.example.com/cli/install.sh | bash",
+        "curl -fsSL https://downloads.example.com/cli/install | bash",
       ),
     ).toBeInTheDocument();
   });

@@ -1068,7 +1068,7 @@ export interface AppConfigResponse {
   daemon_server_url?: string;
   daemon_app_url?: string;
   /** Operator-hosted CLI installer mirror base; clients render
-   * `<base>/install.sh` and `<base>/install.ps1`. Absent on deployments that
+   * `<base>/install` and `<base>/install.ps1`. Absent on deployments that
    * install from GitHub Releases. */
   cli_install_base_url?: string;
   daemon_setup_target?: "cloud" | "self_host" | "unknown";

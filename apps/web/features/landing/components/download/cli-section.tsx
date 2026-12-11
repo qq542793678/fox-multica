@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useDaemonSetupCommands } from "@multica/core/runtimes";
 import { CopyCheckIcon } from "@multica/ui/components/common/copy-check-icon";
 import { CliInstallCommand } from "@multica/views/common/cli-install-command";
 import { copyText } from "@multica/ui/lib/clipboard";
@@ -28,6 +29,11 @@ const PLATFORM_TABS = {
 export function CliSection() {
   const { t } = useLocale();
   const d = t.download.cli;
+  // Self-hosted deployments must not send readers to the hosted cloud: once
+  // /api/config describes a self-host target, show the same setup command the
+  // connect-a-machine dialog uses.
+  const daemon = useDaemonSetupCommands();
+  const setupCommand = daemon.status === "ready" ? daemon.setupCmd : SETUP_CMD;
 
   return (
     <section id="cli" className="border-t border-site-rule py-site-section">
@@ -44,7 +50,7 @@ export function CliSection() {
           >
             {(cmd) => <CommandRow label={d.installLabel} cmd={cmd} />}
           </CliInstallCommand>
-          <CommandRow label={d.startLabel} cmd={SETUP_CMD} />
+          <CommandRow label={d.startLabel} cmd={setupCommand} />
         </div>
       </Container>
     </section>

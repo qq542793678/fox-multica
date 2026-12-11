@@ -11,7 +11,7 @@ describe("cliInstallCommands", () => {
   it("points at the operator-hosted scripts and trims trailing slashes", () => {
     expect(cliInstallCommands("https://downloads.example.com/cli///")).toEqual({
       macosLinux:
-        "curl -fsSL https://downloads.example.com/cli/install.sh | bash",
+        "curl -fsSL https://downloads.example.com/cli/install | bash",
       windows: "irm https://downloads.example.com/cli/install.ps1 | iex",
     });
   });

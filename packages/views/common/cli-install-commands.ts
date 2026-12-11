@@ -26,8 +26,9 @@ export const CLI_INSTALL_COMMANDS: CliInstallCommandSet = {
 
 /**
  * Resolve the install commands for an operator-hosted mirror base. An empty
- * base returns the public GitHub commands unchanged; a mirror serves
- * `<base>/install.sh` and `<base>/install.ps1`.
+ * base returns the public GitHub commands unchanged. A mirror serves the shell
+ * installer extensionless (`<base>/install`) because edge WAFs commonly deny
+ * `.sh` downloads, and the PowerShell installer as `<base>/install.ps1`.
  */
 export function cliInstallCommands(baseUrl: string): CliInstallCommandSet {
   const base = baseUrl.trim().replace(/\/+$/, "");
@@ -36,7 +37,7 @@ export function cliInstallCommands(baseUrl: string): CliInstallCommandSet {
   // relative mirror path that cannot be fetched.
   if (!/^https?:\/\//i.test(base)) return CLI_INSTALL_COMMANDS;
   return {
-    macosLinux: `curl -fsSL ${base}/install.sh | bash`,
+    macosLinux: `curl -fsSL ${base}/install | bash`,
     windows: `irm ${base}/install.ps1 | iex`,
   };
 }
