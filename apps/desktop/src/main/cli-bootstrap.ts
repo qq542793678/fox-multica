@@ -13,9 +13,12 @@ import { selectPlatformReleaseAssetName } from "./cli-release-asset";
 // Desktop prefers the bundled `multica` CLI shipped inside the app for
 // same-repo builds, but it can also repair or bootstrap a managed copy in
 // userData on first launch when the bundled binary is missing or unusable.
-
-const GITHUB_LATEST_BASE =
-  "https://github.com/multica-ai/multica/releases/latest/download";
+//
+// The mirror is the operator-hosted 天灵灵 installer base (verified
+// 2026-12-11): `<base>/checksums.txt` and `<base>/multica-cli-*.tar.gz`.
+// Never point this at the upstream multica-ai GitHub release — that would
+// install a Multica-branded CLI against the 地灵灵 server.
+const CLI_INSTALL_BASE = "https://tianlingling.bangbangtown.cn/downloads/cli";
 
 function binaryName(): string {
   return process.platform === "win32" ? "multica.exe" : "multica";
@@ -45,7 +48,7 @@ async function downloadToFile(url: string, dest: string): Promise<void> {
 // Fetch goreleaser's published checksums.txt and parse it into a
 // filename → sha256 lookup. Format is `<hex>  <filename>` per line.
 async function fetchChecksums(): Promise<Map<string, string>> {
-  const url = `${GITHUB_LATEST_BASE}/checksums.txt`;
+  const url = `${CLI_INSTALL_BASE}/checksums.txt`;
   const res = await net.fetch(url, { redirect: "follow" });
   if (!res.ok) {
     throw new Error(
@@ -100,7 +103,7 @@ async function installFresh(): Promise<string> {
       `no checksum for ${assetName} in checksums.txt — refusing to install unverified binary`,
     );
   }
-  const url = `${GITHUB_LATEST_BASE}/${assetName}`;
+  const url = `${CLI_INSTALL_BASE}/${assetName}`;
 
   const workDir = join(tmpdir(), `multica-cli-${Date.now()}`);
   await mkdir(workDir, { recursive: true });

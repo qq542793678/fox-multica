@@ -8,7 +8,13 @@ vi.mock("electron", () => ({
   app: { getPath: () => tmpdir() },
 }));
 
-import { loadRuntimeConfig } from "./runtime-config-loader";
+import { desktopConfigPath, loadRuntimeConfig } from "./runtime-config-loader";
+
+describe("desktopConfigPath", () => {
+  it("reads the 地灵灵 runtime config from ~/.dll/desktop.json", () => {
+    expect(desktopConfigPath()).toBe(join(tmpdir(), ".dll", "desktop.json"));
+  });
+});
 
 describe("loadRuntimeConfig", () => {
   it("uses dev env and ignores desktop.json during electron-vite dev", async () => {
@@ -40,7 +46,7 @@ describe("loadRuntimeConfig", () => {
     });
   });
 
-  it("uses cloud defaults when packaged config is absent", async () => {
+  it("uses 天灵灵 defaults when packaged config is absent", async () => {
     const dir = await mkdtemp(join(tmpdir(), "multica-desktop-config-"));
     await expect(
       loadRuntimeConfig({
@@ -52,9 +58,9 @@ describe("loadRuntimeConfig", () => {
       ok: true,
       config: {
         schemaVersion: 1,
-        apiUrl: "https://api.multica.ai",
-        wsUrl: "wss://api.multica.ai/ws",
-        appUrl: "https://multica.ai",
+        apiUrl: "https://tianlingling.bangbangtown.cn",
+        wsUrl: "wss://tianlingling.bangbangtown.cn/ws",
+        appUrl: "https://tianlingling.bangbangtown.cn",
       },
     });
   });

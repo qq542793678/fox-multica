@@ -70,6 +70,7 @@ import {
   configureMacX64UpdateChannel,
   createElectronBusyInstallPrompt,
   setupAutoUpdater,
+  setupDisabledAutoUpdater,
   type UpdaterDaemonGate,
 } from "./updater";
 import { updaterPreferencesPath } from "./updater-preferences";
@@ -111,6 +112,49 @@ describe("macOS x64 update channel", () => {
     expect(updater).toEqual({
       channel: "latest-x64",
       allowDowngrade: false,
+    });
+  });
+});
+
+describe("setupDisabledAutoUpdater", () => {
+  beforeEach(() => {
+    ctx.handlers.clear();
+    ctx.ipcHandlers.clear();
+    ctx.ipcHandle.mockClear();
+    ctx.ipcHandle.mockImplementation((channel: string, handler: IpcHandler) => {
+      ctx.ipcHandlers.set(channel, handler);
+    });
+    ctx.checkForUpdates.mockClear();
+    ctx.downloadUpdate.mockClear();
+    ctx.quitAndInstall.mockClear();
+  });
+
+  it("never touches the upstream feed", async () => {
+    setupDisabledAutoUpdater();
+
+    expect(autoUpdater.autoDownload).toBe(false);
+    expect(autoUpdater.autoInstallOnAppQuit).toBe(false);
+    expect(ctx.checkForUpdates).not.toHaveBeenCalled();
+    expect(ctx.downloadUpdate).not.toHaveBeenCalled();
+    expect(ctx.quitAndInstall).not.toHaveBeenCalled();
+  });
+
+  it("keeps the renderer IPC surface registered but reports updates as unavailable", async () => {
+    setupDisabledAutoUpdater();
+
+    await expect(invokeIpc("updater:get-download-state")).resolves.toEqual({ status: "idle" });
+    await expect(invokeIpc("updater:download")).resolves.toBeNull();
+    await expect(invokeIpc("updater:install")).resolves.toBeUndefined();
+    await expect(invokeIpc("updater:get-preferences")).resolves.toEqual({
+      automaticUpdates: false,
+    });
+    await expect(invokeIpc("updater:set-automatic-updates", true)).resolves.toEqual({
+      automaticUpdates: false,
+    });
+    await expect(invokeIpc("updater:check")).resolves.toEqual({
+      ok: false,
+      error: "自动更新不可用：当前为地灵灵内部构建，请从内部渠道获取新版本。",
+      reason: "unavailable",
     });
   });
 });

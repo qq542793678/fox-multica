@@ -15,9 +15,11 @@ export type RuntimeConfigResult =
 
 export const DEFAULT_RUNTIME_CONFIG: RuntimeConfig = Object.freeze({
   schemaVersion: 1,
-  apiUrl: "https://api.multica.ai",
-  wsUrl: "wss://api.multica.ai/ws",
-  appUrl: "https://multica.ai",
+  // 天灵灵 is a same-origin deployment: the API, Web app and WSS endpoint all
+  // live under one hostname (verified 2026-12-11 against /api/config).
+  apiUrl: "https://tianlingling.bangbangtown.cn",
+  wsUrl: "wss://tianlingling.bangbangtown.cn/ws",
+  appUrl: "https://tianlingling.bangbangtown.cn",
 });
 
 const LOCAL_DEV_RUNTIME_CONFIG: RuntimeConfig = Object.freeze({

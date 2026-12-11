@@ -13,11 +13,9 @@ import { join } from "path";
 import { pathToFileURL } from "url";
 import { electronApp, optimizer, is } from "@electron-toolkit/utils";
 import fixPath from "fix-path";
-import { createElectronBusyInstallPrompt, setupAutoUpdater } from "./updater";
+import { setupDisabledAutoUpdater } from "./updater";
 import { getEffectiveDialogLocale, setAppDialogLocale } from "./dialog-locale";
 import {
-  prepareDaemonForUpdateInstall,
-  resumeDaemonAfterAbortedUpdateInstall,
   setupDaemonManager,
 } from "./daemon-manager";
 import { setupLocalDirectory } from "./local-directory";
@@ -160,7 +158,7 @@ if (process.platform !== "win32") {
 // Before anything can log: release builds write to stdout/stderr too.
 ignoreBrokenStdio();
 
-const PROTOCOL = "multica";
+const PROTOCOL = "dll";
 const devLog = is.dev ? createBestEffortDevLog() : undefined;
 
 // Where the main process parks a freeze/crash breadcrumb until the next
@@ -326,7 +324,7 @@ function handleDeepLink(url: string): void {
     const parsed = new URL(url);
     if (parsed.protocol !== `${PROTOCOL}:`) return;
 
-    // multica://auth/callback?token=<jwt>&nonce=<nonce>
+    // dll://auth/callback?token=<jwt>&nonce=<nonce>
     if (parsed.hostname === "auth" && parsed.pathname === "/callback") {
       const token = parsed.searchParams.get("token");
       const nonce = parsed.searchParams.get("nonce");
@@ -342,7 +340,7 @@ function handleDeepLink(url: string): void {
       return;
     }
 
-    // multica://invite/<invitationId>
+    // dll://invite/<invitationId>
     // Dispatched from the web invite page when the user chooses "Open in
     // desktop app". The renderer opens the invite overlay — no tab, no
     // route persistence, so deep-linking the same invite twice stays safe.
@@ -352,7 +350,7 @@ function handleDeepLink(url: string): void {
       return;
     }
 
-    // multica://open/issue?url=… and multica://open/chat?url=…
+    // dll://open/issue?url=… and dll://open/chat?url=…
     if (
       parsed.hostname === "open" &&
       (parsed.pathname === "/issue" || parsed.pathname === "/chat")
@@ -729,10 +727,10 @@ function createIssueWindow(context: IssueWindowContext): void {
 // without fighting for the shared single-instance lock. The suffix is
 // appended to the app name + userData path, so each worktree gets its own
 // lock file. Default (no env var) keeps behavior unchanged — the common
-// single-worktree case still lands at "Multica Canary".
+// single-worktree case still lands at "地灵灵 Canary".
 const DEV_APP_NAME = process.env.DESKTOP_APP_SUFFIX
-  ? `Multica Canary ${process.env.DESKTOP_APP_SUFFIX}`
-  : "Multica Canary";
+  ? `地灵灵 Canary ${process.env.DESKTOP_APP_SUFFIX}`
+  : "地灵灵 Canary";
 
 if (is.dev) {
   app.setName(DEV_APP_NAME);
@@ -741,10 +739,10 @@ if (is.dev) {
   // Pin the production app name in code. Electron's Linux WM_CLASS is set
   // from app.getName() when the first BrowserWindow is realized; the
   // packaged ASAR's package.json `productName` already steers app.getName()
-  // to "Multica", but anchoring it here makes WM_CLASS ↔ StartupWMClass
+  // to "地灵灵", but anchoring it here makes WM_CLASS ↔ StartupWMClass
   // (declared in electron-builder.yml) survive a regression in
   // productName / the build pipeline. Must run before requestSingleInstanceLock().
-  app.setName("Multica");
+  app.setName("地灵灵");
 }
 
 // --- Protocol registration -----------------------------------------------
@@ -821,7 +819,7 @@ if (!gotTheLock) {
     });
 
     electronApp.setAppUserModelId(
-      is.dev ? "ai.multica.desktop.dev" : "ai.multica.desktop",
+      is.dev ? "cn.bangbangtown.dll.dev" : "cn.bangbangtown.dll",
     );
 
     // macOS: replace the default Electron dock icon with the bundled logo
@@ -1118,21 +1116,9 @@ if (!gotTheLock) {
       createMainWindow(saved);
     }
 
-    // Register first so the update quit gate can block daemon autoStop.
-    setupAutoUpdater(() => mainWindows.all(), {
-      // Windows only (the updater ignores it elsewhere): stop the bundled
-      // daemon before the installer runs so multica.exe is replaced. #8823
-      daemonGate: {
-        prepare: prepareDaemonForUpdateInstall,
-        resumeAfterAbortedInstall: resumeDaemonAfterAbortedUpdateInstall,
-        confirmInstallWhileBusy: createElectronBusyInstallPrompt((options) => {
-          const parent = mainWindows.mostRecent();
-          return parent && !parent.isDestroyed()
-            ? dialog.showMessageBox(parent, options)
-            : dialog.showMessageBox(options);
-        }, getEffectiveLocale),
-      },
-    });
+    // 地灵灵 internal build: the upstream Multica update feed is disabled.
+    // Register the IPC surface so Settings/update UI stay functional.
+    setupDisabledAutoUpdater();
     setupDaemonManager(
       () => mainWindows.mostRecent(),
       () => mainWindows.all(),

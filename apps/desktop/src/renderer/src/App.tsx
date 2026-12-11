@@ -172,7 +172,7 @@ function AppContent() {
     window.daemonAPI.setTargetApiUrl(runtimeConfig.apiUrl);
   }, [runtimeConfig]);
 
-  // Listen for invite IDs delivered via deep link (multica://invite/<id>).
+  // Listen for invite IDs delivered via deep link (dll://invite/<id>).
   // We open the overlay regardless of login state — if the user isn't logged
   // in, InvitationsPage's queries will fail and render the "not found" state,
   // which is acceptable; the expected pre-flight happens in the web app
@@ -210,7 +210,7 @@ function AppContent() {
     [qc],
   );
 
-  // Listen for auth token delivered via deep link (multica://auth/callback?token=...&nonce=...).
+  // Listen for auth token delivered via deep link (dll://auth/callback?token=...&nonce=...).
   // Main process verifies the one-time nonce before dispatching here. As a
   // second layer of defense, if Desktop is already signed in, we probe the
   // target account's email without mutating the active session or daemon and
