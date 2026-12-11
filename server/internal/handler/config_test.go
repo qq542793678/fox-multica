@@ -167,6 +167,32 @@ func TestGetConfigOmitsCliInstallBaseURLWhenUnset(t *testing.T) {
 	}
 }
 
+// TestGetConfigExposesCliGuideURL carries the operator's onboarding guide —
+// usually a knowledge-base document — to the "Add a machine" dialog.
+func TestGetConfigExposesCliGuideURL(t *testing.T) {
+	t.Setenv("MULTICA_CLI_GUIDE_URL", " https://app.example.com/team/docs/abc/ ")
+
+	req := httptest.NewRequest(http.MethodGet, "/api/config", nil)
+	var cfg AppConfig
+	testutil.Call(t, testHandler.GetConfig, req).Want(http.StatusOK).JSON(&cfg)
+	if cfg.CliGuideURL != "https://app.example.com/team/docs/abc" {
+		t.Fatalf("cli_guide_url: want normalized guide URL, got %q", cfg.CliGuideURL)
+	}
+}
+
+// TestGetConfigOmitsCliGuideURLWhenUnset keeps the dialog link absent on
+// deployments that have not published a guide.
+func TestGetConfigOmitsCliGuideURLWhenUnset(t *testing.T) {
+	t.Setenv("MULTICA_CLI_GUIDE_URL", "")
+
+	req := httptest.NewRequest(http.MethodGet, "/api/config", nil)
+	var cfg AppConfig
+	testutil.Call(t, testHandler.GetConfig, req).Want(http.StatusOK).JSON(&cfg)
+	if cfg.CliGuideURL != "" {
+		t.Fatalf("cli_guide_url: want omitted, got %q", cfg.CliGuideURL)
+	}
+}
+
 func TestGetConfigDeclaresDaemonSetupTarget(t *testing.T) {
 	for _, tt := range []struct {
 		name, appURL, wantTarget, wantServerURL string

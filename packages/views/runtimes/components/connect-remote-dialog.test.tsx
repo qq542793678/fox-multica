@@ -123,6 +123,8 @@ function resetConfigStore() {
     daemonAppUrl: "",
     daemonConfigStatus: "loading",
     daemonSetupTarget: "unknown",
+    cliInstallBaseUrl: "",
+    cliGuideUrl: "",
     workspaceCreationDisabled: false,
   });
 }
@@ -131,10 +133,12 @@ function renderDialog(config?: {
   daemonServerUrl?: string;
   daemonAppUrl?: string;
   daemonSetupTarget?: DaemonSetupTarget;
-}, status: DaemonConfigStatus = "ready", qc = new QueryClient({ defaultOptions: { queries: { retry: false } } })) {
+}, status: DaemonConfigStatus = "ready", qc = new QueryClient({ defaultOptions: { queries: { retry: false } } }), cliInstallBaseUrl = "", cliGuideUrl = "") {
   resetConfigStore();
   configStore.getState().setDaemonConfig(config ?? { daemonSetupTarget: "cloud" });
   configStore.getState().setDaemonConfigStatus(status);
+  configStore.getState().setCliInstallBaseUrl(cliInstallBaseUrl);
+  configStore.getState().setCliGuideUrl(cliGuideUrl);
   const dialog = () => (
     <QueryClientProvider client={qc}>
       <I18nProvider locale="en" resources={TEST_RESOURCES}>
@@ -176,6 +180,45 @@ describe("ConnectRemoteDialog", () => {
     expect(baseElement).toHaveTextContent(
       "multica config set app_url https://multica.ai",
     );
+  });
+
+  it("links the setup guide published by the install mirror", () => {
+    renderDialog(
+      undefined,
+      "ready",
+      undefined,
+      "https://downloads.example.com/cli/",
+    );
+
+    const link = screen.getByRole("link", { name: /Full setup guide/ });
+    expect(link).toHaveAttribute(
+      "href",
+      "https://downloads.example.com/cli/CONNECT.md",
+    );
+    expect(link).toHaveAttribute("target", "_blank");
+  });
+
+  it("prefers the operator's published guide over the mirror's copy", () => {
+    renderDialog(
+      undefined,
+      "ready",
+      undefined,
+      "https://downloads.example.com/cli/",
+      "https://app.example.com/team/docs/guide",
+    );
+
+    expect(screen.getByRole("link", { name: /Full setup guide/ })).toHaveAttribute(
+      "href",
+      "https://app.example.com/team/docs/guide",
+    );
+  });
+
+  it("hides the setup guide link when no mirror is configured", () => {
+    renderDialog();
+
+    expect(
+      screen.queryByRole("link", { name: /Full setup guide/ }),
+    ).not.toBeInTheDocument();
   });
 
   it("uses self-host daemon URLs from runtime config", () => {

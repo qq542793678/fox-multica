@@ -255,6 +255,7 @@
     "trouble_check_status": "檢查狀態",
     "trouble_view_logs": "檢視日誌",
     "copy_aria": "複製",
+    "guide_link": "完整接入指引",
     "cancel": "取消",
     "success_title": "機器已連線",
     "success_description": "機器已連線，可以建立 AI 代理。",

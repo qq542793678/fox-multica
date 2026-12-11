@@ -9,7 +9,8 @@ import {
 } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { useReducedMotion } from "@multica/core/appearance";
-import { Check, ChevronRight, Terminal } from "@multica/ui/icons";
+import { useConfigStore } from "@multica/core/config";
+import { Check, ChevronRight, ExternalLink, Terminal } from "@multica/ui/icons";
 import { CopyCheckIcon } from "@multica/ui/components/common/copy-check-icon";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useAuthStore } from "@multica/core/auth";
@@ -36,6 +37,7 @@ import {
 } from "@multica/ui/lib/motion";
 import { cn } from "@multica/ui/lib/utils";
 import { CliInstallCommand } from "../../common/cli-install-command";
+import { cliMirrorGuideUrl } from "../../common/cli-install-commands";
 import { DaemonSetupNotice } from "../../common/daemon-setup-notice";
 import { useNavigation } from "../../navigation";
 import { useT } from "../../i18n";
@@ -271,6 +273,12 @@ function CommandStep({
 function InstructionsStep({ onClose }: { onClose: () => void }) {
   const { t } = useT("runtimes");
   const commands = useDaemonSetupCommands();
+  // Operators publish the full guide — normally a knowledge-base doc — so the
+  // first place people look links it. Unconfigured deployments fall back to the
+  // mirror's CONNECT.md, and show nothing when neither exists.
+  const configuredGuideUrl = useConfigStore((state) => state.cliGuideUrl);
+  const mirrorBaseUrl = useConfigStore((state) => state.cliInstallBaseUrl);
+  const guideUrl = configuredGuideUrl || cliMirrorGuideUrl(mirrorBaseUrl);
   return (
     <>
       <DialogHeader className="px-6 pt-6 pb-2">
@@ -332,6 +340,17 @@ function InstructionsStep({ onClose }: { onClose: () => void }) {
       </div>
 
       <DialogFooter className="m-0 rounded-b-xl border-t bg-muted/30 px-6 py-3">
+        {guideUrl && (
+          <a
+            href={guideUrl}
+            target="_blank"
+            rel="noreferrer"
+            className="inline-flex items-center gap-1 self-center rounded-xs text-caption text-muted-foreground underline-offset-4 hover:text-foreground hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:mr-auto"
+          >
+            {t(($) => $.connect.guide_link)}
+            <ExternalLink className="h-3 w-3" aria-hidden />
+          </a>
+        )}
         <Button variant="outline" size="sm" onClick={onClose}>
           {t(($) => $.connect.cancel)}
         </Button>

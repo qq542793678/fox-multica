@@ -41,3 +41,15 @@ export function cliInstallCommands(baseUrl: string): CliInstallCommandSet {
     windows: `irm ${base}/install.ps1 | iex`,
   };
 }
+
+/**
+ * The step-by-step setup guide a mirror publishes beside its installers. Empty
+ * when no mirror is configured, so surfaces can hide the link instead of
+ * pointing at a page that does not exist. Operators that publish their own
+ * guide (a workspace doc) override this through /api/config `cli_guide_url`.
+ */
+export function cliMirrorGuideUrl(baseUrl: string): string {
+  const base = baseUrl.trim().replace(/\/+$/, "");
+  if (!/^https?:\/\//i.test(base)) return "";
+  return `${base}/CONNECT.md`;
+}

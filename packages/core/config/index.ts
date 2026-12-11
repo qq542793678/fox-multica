@@ -22,6 +22,10 @@ interface ConfigState {
   // Operator-hosted CLI installer mirror base, normalized without a trailing
   // slash. Empty means the public GitHub install commands.
   cliInstallBaseUrl: string;
+  // Operator-published onboarding guide (typically a knowledge-base doc).
+  // Empty means the "Add a machine" dialog falls back to the mirror's
+  // CONNECT.md, or shows no guide link at all.
+  cliGuideUrl: string;
   daemonConfigStatus: DaemonConfigStatus;
   daemonSetupTarget: DaemonSetupTarget;
   // Self-host gate (#3433): when true, every "Create workspace" affordance
@@ -78,6 +82,7 @@ interface ConfigState {
   }) => void;
   setDaemonConfigStatus: (status: DaemonConfigStatus) => void;
   setCliInstallBaseUrl: (url?: string) => void;
+  setCliGuideUrl: (url?: string) => void;
   setFeatureFlags: (flags?: Record<string, boolean>) => void;
   setServerVersion: (version?: string) => void;
   setLocalWorktreeSupported: (supported?: boolean) => void;
@@ -99,6 +104,7 @@ export const configStore = createStore<ConfigState>((set) => ({
   daemonServerUrl: "",
   daemonAppUrl: "",
   cliInstallBaseUrl: "",
+  cliGuideUrl: "",
   daemonConfigStatus: "loading",
   daemonSetupTarget: "unknown",
   workspaceCreationDisabled: false,
@@ -140,6 +146,7 @@ export const configStore = createStore<ConfigState>((set) => ({
   }),
   setDaemonConfigStatus: (daemonConfigStatus) => set({ daemonConfigStatus }),
   setCliInstallBaseUrl: (url = "") => set({ cliInstallBaseUrl: url }),
+  setCliGuideUrl: (url = "") => set({ cliGuideUrl: url }),
   setFeatureFlags: (flags = {}) => set({ featureFlags: { ...flags } }),
   setServerVersion: (version = "") => set({ serverVersion: version }),
   setLocalWorktreeSupported: (supported = false) =>

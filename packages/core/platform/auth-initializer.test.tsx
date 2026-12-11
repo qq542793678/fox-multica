@@ -283,6 +283,25 @@ describe("AuthInitializer recovery", () => {
     });
   });
 
+  it("publishes the operator's onboarding guide URL for the connect dialog", async () => {
+    const api = makeApi({
+      getConfig: vi.fn().mockResolvedValue({
+        cli_install_base_url: "https://downloads.example.com/cli/",
+        cli_guide_url: "https://app.example.test/team/docs/guide/",
+      }),
+    });
+    renderInitializer({ api });
+
+    await waitFor(() => {
+      expect(configStore.getState().cliGuideUrl).toBe(
+        "https://app.example.test/team/docs/guide",
+      );
+    });
+    expect(configStore.getState().cliInstallBaseUrl).toBe(
+      "https://downloads.example.com/cli",
+    );
+  });
+
   it("keeps the token and recovers on the online event after a network failure", async () => {
     const storage = makeStorage({ multica_token: "token-1" });
     const getMe = vi

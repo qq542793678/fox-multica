@@ -255,6 +255,7 @@
     "trouble_check_status": "상태 확인",
     "trouble_view_logs": "로그 보기",
     "copy_aria": "복사",
+    "guide_link": "전체 연결 가이드",
     "cancel": "취소",
     "success_title": "머신 연결됨",
     "success_description": "머신이 연결되었습니다. 에이전트를 만들 수 있습니다.",

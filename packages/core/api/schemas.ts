@@ -1071,6 +1071,10 @@ export interface AppConfigResponse {
    * `<base>/install` and `<base>/install.ps1`. Absent on deployments that
    * install from GitHub Releases. */
   cli_install_base_url?: string;
+  /** Operator-published onboarding guide (usually a knowledge-base doc).
+   * The "Add a machine" dialog links it. Absent on deployments that did not
+   * publish one. */
+  cli_guide_url?: string;
   daemon_setup_target?: "cloud" | "self_host" | "unknown";
   workspace_creation_disabled?: boolean;
   /** Whether this deployment offers the self-hosted Git provider integration
@@ -1385,6 +1389,7 @@ export const AppConfigSchema = z.object({
   daemon_server_url: OptionalStringSchema,
   daemon_app_url: OptionalStringSchema,
   cli_install_base_url: OptionalStringSchema,
+  cli_guide_url: OptionalStringSchema,
   daemon_setup_target: z.enum(["cloud", "self_host", "unknown"]).optional().catch("unknown"),
   workspace_creation_disabled: BooleanWithDefaultSchema(false).optional(),
   vcs_integration_available: BooleanWithDefaultSchema(false).optional(),
@@ -1408,6 +1413,7 @@ export const EMPTY_APP_CONFIG: AppConfigResponse = {
   daemon_server_url: "",
   daemon_app_url: "",
   cli_install_base_url: "",
+  cli_guide_url: "",
   daemon_setup_target: "unknown",
   workspace_creation_disabled: false,
   vcs_integration_available: false,

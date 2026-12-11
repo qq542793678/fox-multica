@@ -49,6 +49,11 @@ type AppConfig struct {
 	// release artifacts those scripts download. Omitted when unset so
 	// clients keep showing the public GitHub commands.
 	CliInstallBaseURL string `json:"cli_install_base_url,omitempty"`
+	// CliGuideURL is the operator's own onboarding guide — typically a
+	// workspace knowledge-base document. The web app links it from the
+	// "Add a machine" dialog. Omitted when unset; clients fall back to the
+	// mirror's CONNECT.md, then to no link.
+	CliGuideURL string `json:"cli_guide_url,omitempty"`
 	// Explicit even when URLs are omitted, so clients never infer Cloud from
 	// missing self-host configuration. Older clients ignore this additive field.
 	DaemonSetupTarget string `json:"daemon_setup_target"`
@@ -164,6 +169,7 @@ func (h *Handler) GetConfig(w http.ResponseWriter, r *http.Request) {
 	config.DaemonServerURL, config.DaemonAppURL = daemonSetupURLsFromEnv()
 	config.DaemonSetupTarget = "self_host"
 	config.CliInstallBaseURL = normalizePublicURL(os.Getenv("MULTICA_CLI_INSTALL_BASE_URL"))
+	config.CliGuideURL = normalizePublicURL(os.Getenv("MULTICA_CLI_GUIDE_URL"))
 	config.VCSIntegrationAvailable = h.cfg.VCSIntegrationEnabled
 	config.ThemeStoreEnabled = h.ThemeStore != nil
 	config.FeatureFlags = featureflags.EvaluateFrontendPublicFlags(r.Context(), h.FeatureFlags)

@@ -101,6 +101,9 @@ export function AuthInitializer({
         configStore.getState().setCliInstallBaseUrl(
           normalizeCommandURL(cfg.cli_install_base_url),
         );
+        configStore.getState().setCliGuideUrl(
+          normalizeCommandURL(cfg.cli_guide_url),
+        );
         configStore.getState().setFeatureFlags(cfg.feature_flags);
         configStore.getState().setServerVersion(cfg.server_version);
         // Absent on every server that predates the worktree save gate, which

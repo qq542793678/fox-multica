@@ -255,6 +255,7 @@
     "trouble_check_status": "检查状态",
     "trouble_view_logs": "查看日志",
     "copy_aria": "复制",
+    "guide_link": "完整接入指引",
     "cancel": "取消",
     "success_title": "机器已连接",
     "success_description": "机器已连接，可以创建智能体。",

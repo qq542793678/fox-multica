@@ -1,6 +1,10 @@
 // @vitest-environment node
 import { describe, expect, it } from "vitest";
-import { CLI_INSTALL_COMMANDS, cliInstallCommands } from "./cli-install-commands";
+import {
+  CLI_INSTALL_COMMANDS,
+  cliInstallCommands,
+  cliMirrorGuideUrl,
+} from "./cli-install-commands";
 
 describe("cliInstallCommands", () => {
   it("keeps the public GitHub commands when no mirror is configured", () => {
@@ -21,5 +25,20 @@ describe("cliInstallCommands", () => {
     expect(cliInstallCommands("ftp://downloads.example.com/cli")).toBe(
       CLI_INSTALL_COMMANDS,
     );
+  });
+});
+
+describe("cliMirrorGuideUrl", () => {
+  it("points at the guide published beside a mirror's installers", () => {
+    expect(cliMirrorGuideUrl("https://downloads.example.com/cli///")).toBe(
+      "https://downloads.example.com/cli/CONNECT.md",
+    );
+  });
+
+  it("returns empty for missing or half-configured mirrors", () => {
+    expect(cliMirrorGuideUrl("")).toBe("");
+    expect(cliMirrorGuideUrl("   ")).toBe("");
+    expect(cliMirrorGuideUrl("/downloads/cli")).toBe("");
+    expect(cliMirrorGuideUrl("ftp://downloads.example.com/cli")).toBe("");
   });
 });

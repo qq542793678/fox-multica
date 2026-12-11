@@ -263,6 +263,7 @@
     "trouble_check_status": "Check status",
     "trouble_view_logs": "View logs",
     "copy_aria": "Copy",
+    "guide_link": "Full setup guide",
     "cancel": "Cancel",
     "success_title": "Machine connected",
     "success_description": "Machine connected. You can now create an agent.",

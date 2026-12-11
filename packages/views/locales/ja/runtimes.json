@@ -255,6 +255,7 @@
     "trouble_check_status": "ステータスを確認",
     "trouble_view_logs": "ログを表示",
     "copy_aria": "コピー",
+    "guide_link": "接続ガイド",
     "cancel": "キャンセル",
     "success_title": "マシンを接続しました",
     "success_description": "マシンに接続しました。エージェントを作成できます。",
