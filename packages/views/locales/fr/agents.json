@@ -402,8 +402,6 @@
       "more_harnesses_one": "{{count}} de plus : {{names}}",
       "more_harnesses_other": "{{count}} de plus : {{names}}",
       "add_remote": "Connecter une machine",
-      "hidden_remote_one": "{{count}} autre machine n'est utilisable que par son propriétaire",
-      "hidden_remote_other": "{{count}} autres machines ne sont utilisables que par leur propriétaire",
       "remote_warning": "Les tâches s'exécutent sur la machine de {{owner}}, y lisent et écrivent des fichiers, et l'usage est imputé au compte de {{owner}}.",
       "no_match": "Aucun résultat pour « {{query}} »",
       "hosted_by": "Par {{vendor}}",

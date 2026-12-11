@@ -8,7 +8,6 @@ import {
   Download,
   Laptop,
   Loader2,
-  Lock,
   Monitor,
   Plus,
   SquareTerminal,
@@ -505,7 +504,6 @@ export interface RuntimeChoiceListProps {
   localAvailable: boolean;
   localStarting: boolean;
   remotes: DeviceOption[];
-  hiddenRemoteCount: number;
   cloud: HarnessOption[];
   qoder: QoderConnection | null;
   qoderState: QoderChoiceState | null;
@@ -532,7 +530,6 @@ export function RuntimeChoiceList({
   local,
   localStarting,
   remotes,
-  hiddenRemoteCount,
   cloud,
   qoder,
   qoderState,
@@ -683,15 +680,6 @@ export function RuntimeChoiceList({
               {matchedRemotes.length === 0 ? (
                 <span className="min-w-0 flex-1 truncate">
                   {t(($) => $.creation_studio.runtime_step.remote_empty_hint)}
-                </span>
-              ) : hiddenRemoteCount > 0 ? (
-                <span className="flex min-w-0 flex-1 items-center gap-1.5">
-                  <Lock aria-hidden="true" className="size-3 shrink-0" />
-                  <span className="truncate">
-                    {t(($) => $.creation_studio.runtime_step.hidden_remote, {
-                      count: hiddenRemoteCount,
-                    })}
-                  </span>
                 </span>
               ) : null}
               <button

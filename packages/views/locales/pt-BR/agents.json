@@ -402,8 +402,6 @@
       "more_harnesses_one": "Mais {{count}}: {{names}}",
       "more_harnesses_other": "Mais {{count}}: {{names}}",
       "add_remote": "Conectar uma máquina",
-      "hidden_remote_one": "Mais {{count}} máquina só pode ser usada pelo proprietário",
-      "hidden_remote_other": "Mais {{count}} máquinas só podem ser usadas pelos proprietários",
       "remote_warning": "As execuções rodam na máquina de {{owner}}, leem e gravam arquivos lá e consomem a cota da conta de {{owner}}.",
       "no_match": "Nada corresponde a \"{{query}}\"",
       "hosted_by": "Por {{vendor}}",

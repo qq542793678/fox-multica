@@ -94,7 +94,6 @@ function mount(overrides: Partial<RuntimeChoiceListProps> = {}) {
     localAvailable: true,
     localStarting: false,
     remotes: groups.remotes,
-    hiddenRemoteCount: 0,
     cloud: [],
     qoder: unconnectedQoder,
     qoderState: qoderChoiceState(unconnectedQoder, false),

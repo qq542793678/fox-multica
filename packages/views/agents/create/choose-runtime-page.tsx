@@ -245,7 +245,6 @@ export function ChooseRuntimePage({
               localAvailable={hasLocalMachine}
               localStarting={bootstrapping}
               remotes={groups.remotes}
-              hiddenRemoteCount={groups.hiddenRemoteCount}
               cloud={groups.cloud}
               qoder={qoder}
               qoderState={qoderState}

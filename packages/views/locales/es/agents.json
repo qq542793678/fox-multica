@@ -377,8 +377,6 @@
       "more_harnesses_one": "{{count}} más: {{names}}",
       "more_harnesses_other": "{{count}} más: {{names}}",
       "add_remote": "Conectar una máquina",
-      "hidden_remote_one": "{{count}} máquina más solo la puede usar su propietario",
-      "hidden_remote_other": "{{count}} máquinas más solo las pueden usar sus propietarios",
       "remote_warning": "Las ejecuciones se realizan en la máquina de {{owner}}, leen y escriben archivos allí y consumen la cuota de la cuenta de {{owner}}.",
       "no_match": "Nada coincide con \"{{query}}\"",
       "hosted_by": "Por {{vendor}}",

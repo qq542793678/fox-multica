@@ -1003,7 +1003,6 @@
       "local_empty_hint": "Claude Code나 Codex 같은 CLI를 설치하면 여기에 표시됩니다.",
       "more_harnesses_other": "{{count}}개 더: {{names}}",
       "add_remote": "머신 연결",
-      "hidden_remote_other": "소유자만 사용할 수 있는 머신 {{count}}대는 표시하지 않습니다",
       "remote_warning": "작업은 {{owner}}의 머신에서 실행되고, 그 머신의 파일을 읽고 쓰며, 사용량은 {{owner}}의 계정에 집계됩니다.",
       "no_match": "“{{query}}”와 일치하는 항목이 없습니다",
       "hosted_by": "제공: {{vendor}}",

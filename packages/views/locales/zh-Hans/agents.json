@@ -386,7 +386,6 @@
       "local_empty_hint": "安装 Claude Code、Codex 等 CLI 后，会出现在这里。",
       "more_harnesses_other": "其余 {{count}} 个：{{names}}",
       "add_remote": "连接机器",
-      "hidden_remote_other": "另有 {{count}} 台机器仅所有者可用，不在这里显示",
       "remote_warning": "任务会在 {{owner}} 的机器上执行，读写那台机器上的文件，用量计入 {{owner}} 的账号。",
       "no_match": "没有与\"{{query}}\"匹配的结果",
       "hosted_by": "由 {{vendor}} 提供",

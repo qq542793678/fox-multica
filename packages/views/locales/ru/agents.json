@@ -430,8 +430,6 @@
       "more_harnesses_one": "Ещё {{count}}: {{names}}",
       "more_harnesses_other": "Ещё {{count}}: {{names}}",
       "add_remote": "Подключить машину",
-      "hidden_remote_one": "Ещё {{count}} машина доступна только своему владельцу",
-      "hidden_remote_other": "Ещё {{count}} машины доступны только своим владельцам",
       "remote_warning": "Задачи выполняются на машине пользователя {{owner}}, читают и изменяют файлы на ней и расходуют лимиты аккаунта {{owner}}.",
       "no_match": "Ничего не найдено по запросу «{{query}}»",
       "hosted_by": "От {{vendor}}",
@@ -454,8 +452,6 @@
       "harness_count_many": "{{count}} сред выполнения",
       "more_harnesses_few": "Ещё {{count}}: {{names}}",
       "more_harnesses_many": "Ещё {{count}}: {{names}}",
-      "hidden_remote_few": "Ещё {{count}} машины доступны только своим владельцам",
-      "hidden_remote_many": "Ещё {{count}} машин доступны только своим владельцам",
       "remote_empty_hint": "Подключите сервер или компьютер через туннель, чтобы его среды выполнения стали доступны агентам.",
       "cloud_coming_soon_hint": "Qoder, Codex, Claude Code и другие облачные агенты скоро появятся."
     }

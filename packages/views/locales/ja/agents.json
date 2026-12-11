@@ -1003,7 +1003,6 @@
       "local_empty_hint": "Claude Code や Codex などの CLI をインストールすると、ここに表示されます。",
       "more_harnesses_other": "ほか {{count}} 件：{{names}}",
       "add_remote": "マシンを接続",
-      "hidden_remote_other": "ほかに所有者のみ利用できるマシンが {{count}} 台あります",
       "remote_warning": "タスクは {{owner}} のマシンで実行され、そのマシンのファイルを読み書きし、使用量は {{owner}} のアカウントに計上されます。",
       "no_match": "「{{query}}」に一致する項目はありません",
       "hosted_by": "提供：{{vendor}}",

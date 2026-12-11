@@ -31,8 +31,6 @@ export interface RuntimeChoiceGroups {
   /** This device, or null when the client cannot run harnesses (web). */
   local: DeviceOption | null;
   remotes: DeviceOption[];
-  /** Remote devices with no harness this member may use. */
-  hiddenRemoteCount: number;
   /** Managed cloud runtimes other than Qoder, which has its own tile. */
   cloud: HarnessOption[];
   qoderRuntime: RuntimeDevice | null;
@@ -75,7 +73,6 @@ export function buildRuntimeChoiceGroups(
 ): RuntimeChoiceGroups {
   let local: DeviceOption | null = null;
   const remotes: DeviceOption[] = [];
-  let hiddenRemoteCount = 0;
   const cloud: HarnessOption[] = [];
   let qoderRuntime: RuntimeDevice | null = null;
 
@@ -103,7 +100,6 @@ export function buildRuntimeChoiceGroups(
       continue;
     }
     if (usable.length === 0) {
-      hiddenRemoteCount += 1;
       continue;
     }
     remotes.push({
@@ -114,7 +110,7 @@ export function buildRuntimeChoiceGroups(
     });
   }
 
-  return { local, remotes, hiddenRemoteCount, cloud: cloud.sort(byLabel), qoderRuntime };
+  return { local, remotes, cloud: cloud.sort(byLabel), qoderRuntime };
 }
 
 export function normalizeQuery(query: string): string {

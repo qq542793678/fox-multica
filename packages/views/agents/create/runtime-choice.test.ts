@@ -77,7 +77,7 @@ describe("buildRuntimeChoiceGroups", () => {
     expect(result.cloud).toEqual([]);
   });
 
-  it("counts remote devices with nothing this member may use instead of listing them", () => {
+  it("omits remote devices with nothing this member may use", () => {
     const result = groups([
       makeRuntime({
         id: "private-elsewhere",
@@ -88,7 +88,6 @@ describe("buildRuntimeChoiceGroups", () => {
       }),
     ]);
     expect(result.remotes).toEqual([]);
-    expect(result.hiddenRemoteCount).toBe(1);
   });
 
   it("prefers the online Qoder runtime over a stale one", () => {
