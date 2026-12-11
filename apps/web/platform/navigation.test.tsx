@@ -167,3 +167,43 @@ describe("WebNavigationProvider prefetch", () => {
     expect(router.prefetch).toHaveBeenCalledWith("/acme/issues/MUL-1", { kind: "full" });
   });
 });
+
+/**
+ * The "open in desktop" action hands the current issue URL to the desktop app
+ * through the `dll://` protocol. The scheme is part of the web/desktop contract:
+ * the app registers `dll://` (not `multica://`), so a stale scheme here silently
+ * turns the menu item into a no-op or opens the wrong app.
+ */
+describe("WebNavigationProvider openInDesktop", () => {
+  it("hands an issue URL to the 地灵灵 app over dll://", () => {
+    const hrefSetter = vi.fn();
+    const originalLocation = window.location;
+    Object.defineProperty(window, "location", {
+      configurable: true,
+      value: {
+        ...originalLocation,
+        origin: "https://tianlingling.bangbangtown.cn",
+        set href(value: string) {
+          hrefSetter(value);
+        },
+      },
+    });
+
+    try {
+      const adapter = renderAdapter();
+
+      adapter().openInDesktop?.("/linggong/issues/MUL-1");
+
+      expect(hrefSetter).toHaveBeenCalledWith(
+        `dll://open/issue?url=${encodeURIComponent(
+          "https://tianlingling.bangbangtown.cn/linggong/issues/MUL-1",
+        )}`,
+      );
+    } finally {
+      Object.defineProperty(window, "location", {
+        configurable: true,
+        value: originalLocation,
+      });
+    }
+  });
+});

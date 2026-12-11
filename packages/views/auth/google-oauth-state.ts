@@ -168,11 +168,17 @@ export function consumeGoogleOAuthState(
 }
 
 /**
- * Build the `multica://auth/callback` deep link for Desktop sign-in handoff.
+ * Build the `dll://auth/callback` deep link for 地灵灵 Desktop sign-in handoff.
  * Includes the one-time `nonce` when the Desktop app supplied `desktop_nonce`.
+ *
+ * The scheme must stay in lockstep with the desktop app's registered protocol
+ * (apps/desktop: PROTOCOL / electron-builder protocols) and with
+ * apps/web/platform/navigation.tsx's `open/*` links. Changing it here alone
+ * strands the browser handoff; changing it in the app alone makes the web
+ * callback target a scheme nothing on the machine owns.
  */
 export function buildDesktopCallbackUrl(token: string, nonce?: string): string {
   const params = new URLSearchParams({ token });
   if (nonce) params.set("nonce", nonce);
-  return `multica://auth/callback?${params.toString()}`;
+  return `dll://auth/callback?${params.toString()}`;
 }

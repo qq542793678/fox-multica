@@ -294,8 +294,13 @@ func newAPIClient(cmd *cobra.Command) (*cli.APIClient, error) {
 }
 
 const (
-	defaultCloudServerURL = "https://api.multica.ai"
-	defaultCloudAppURL    = "https://multica.ai"
+	// Default target for `multica setup` / `multica setup cloud` and the
+	// fallback for `login --token` when no profile server is configured.
+	// Keep in sync with the desktop client's DEFAULT_RUNTIME_CONFIG: the two
+	// must never point at different deployments, or a freshly installed CLI
+	// talks to a different backend than the app that shipped it.
+	defaultCloudServerURL = "https://tianlingling.bangbangtown.cn"
+	defaultCloudAppURL    = "https://tianlingling.bangbangtown.cn"
 )
 
 func tryResolveServerURL(cmd *cobra.Command) string {
