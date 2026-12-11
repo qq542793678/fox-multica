@@ -15,10 +15,47 @@ import { selectPlatformReleaseAssetName } from "./cli-release-asset";
 // userData on first launch when the bundled binary is missing or unusable.
 //
 // The mirror is the operator-hosted 天灵灵 installer base (verified
-// 2026-12-11): `<base>/checksums.txt` and `<base>/multica-cli-*.tar.gz`.
+// 2026-12-11). Its layout mirrors scripts/install.sh:
+//
+//   <base>/latest                     → the current release tag, e.g. `v0.14.3`
+//   <base>/<tag>/checksums.txt        → sha256 manifest for that release
+//   <base>/<tag>/multica-cli-*.tar.gz → the archives themselves
+//
+// There is deliberately no `<base>/checksums.txt`: the mirror publishes
+// per-release directories only, so a root lookup 404s (QA reproduced this on
+// 2026-12-11). Every install therefore resolves `latest` first and stays
+// version-pinned for the whole download.
+//
 // Never point this at the upstream multica-ai GitHub release — that would
 // install a Multica-branded CLI against the 地灵灵 server.
 const CLI_INSTALL_BASE = "https://tianlingling.bangbangtown.cn/downloads/cli";
+
+interface CliReleasePaths {
+  latestUrl: string;
+  checksumsUrl: (releaseTag: string) => string;
+  assetUrl: (releaseTag: string, assetName: string) => string;
+}
+
+export const CLI_RELEASE_PATHS: CliReleasePaths = {
+  latestUrl: `${CLI_INSTALL_BASE}/latest`,
+  checksumsUrl: (releaseTag) => `${CLI_INSTALL_BASE}/${releaseTag}/checksums.txt`,
+  assetUrl: (releaseTag, assetName) => `${CLI_INSTALL_BASE}/${releaseTag}/${assetName}`,
+};
+
+// A mirror publishes a release tag (`v0.14.3`, or a pre-release such as
+// `v0.14.3-rc.1`). Validate before it is interpolated into a URL so a
+// malformed or hostile `latest` file can never escape the release directory.
+const RELEASE_TAG_PATTERN = /^v?\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?$/;
+
+export function parseReleaseTag(text: string): string {
+  const tag = text.trim();
+  if (!RELEASE_TAG_PATTERN.test(tag)) {
+    throw new Error(
+      `unexpected release tag from ${CLI_RELEASE_PATHS.latestUrl}: ${JSON.stringify(tag)}`,
+    );
+  }
+  return tag;
+}
 
 function binaryName(): string {
   return process.platform === "win32" ? "multica.exe" : "multica";
@@ -47,15 +84,17 @@ async function downloadToFile(url: string, dest: string): Promise<void> {
 
 // Fetch goreleaser's published checksums.txt and parse it into a
 // filename → sha256 lookup. Format is `<hex>  <filename>` per line.
-async function fetchChecksums(): Promise<Map<string, string>> {
-  const url = `${CLI_INSTALL_BASE}/checksums.txt`;
+async function fetchText(url: string, what: string): Promise<string> {
   const res = await net.fetch(url, { redirect: "follow" });
   if (!res.ok) {
-    throw new Error(
-      `checksums.txt fetch failed: ${res.status} ${res.statusText}`,
-    );
+    throw new Error(`${what} fetch failed: ${res.status} ${res.statusText}`);
   }
-  const text = await res.text();
+  return res.text();
+}
+
+// Parse goreleaser's published checksums.txt into a filename → sha256 lookup.
+// Format is `<hex>  <filename>` per line.
+export function parseChecksums(text: string): Map<string, string> {
   const map = new Map<string, string>();
   for (const rawLine of text.split("\n")) {
     const line = rawLine.trim();
@@ -64,6 +103,45 @@ async function fetchChecksums(): Promise<Map<string, string>> {
     if (match) map.set(match[2], match[1].toLowerCase());
   }
   return map;
+}
+
+export interface CliInstallPlan {
+  releaseTag: string;
+  assetName: string;
+  expectedChecksum: string;
+  url: string;
+}
+
+/**
+ * Resolve everything needed to install one CLI release: the tag published at
+ * `<base>/latest`, that release's checksums manifest, and the archive URL for
+ * this platform. The mirror has no root `checksums.txt` (it 404s), so the
+ * version must be resolved first — requesting the root path would make the
+ * fallback bootstrap fail even though the mirror is healthy.
+ */
+export async function resolveCliInstallPlan(
+  platform: NodeJS.Platform = process.platform,
+  arch: string = process.arch,
+): Promise<CliInstallPlan> {
+  const releaseTag = parseReleaseTag(
+    await fetchText(CLI_RELEASE_PATHS.latestUrl, "latest"),
+  );
+  const checksums = parseChecksums(
+    await fetchText(CLI_RELEASE_PATHS.checksumsUrl(releaseTag), "checksums.txt"),
+  );
+  const assetName = selectPlatformReleaseAssetName(checksums.keys(), platform, arch);
+  const expectedChecksum = checksums.get(assetName);
+  if (!expectedChecksum) {
+    throw new Error(
+      `no checksum for ${assetName} in checksums.txt — refusing to install unverified binary`,
+    );
+  }
+  return {
+    releaseTag,
+    assetName,
+    expectedChecksum,
+    url: CLI_RELEASE_PATHS.assetUrl(releaseTag, assetName),
+  };
 }
 
 async function sha256OfFile(path: string): Promise<string> {
@@ -95,15 +173,7 @@ async function extractArchive(archive: string, dest: string): Promise<void> {
 
 async function installFresh(): Promise<string> {
   const target = managedCliPath();
-  const checksums = await fetchChecksums();
-  const assetName = selectPlatformReleaseAssetName(checksums.keys());
-  const expectedChecksum = checksums.get(assetName);
-  if (!expectedChecksum) {
-    throw new Error(
-      `no checksum for ${assetName} in checksums.txt — refusing to install unverified binary`,
-    );
-  }
-  const url = `${CLI_INSTALL_BASE}/${assetName}`;
+  const { assetName, expectedChecksum, url } = await resolveCliInstallPlan();
 
   const workDir = join(tmpdir(), `multica-cli-${Date.now()}`);
   await mkdir(workDir, { recursive: true });
