@@ -964,6 +964,59 @@ STUB
   fi
 }
 
+# Shared hosts run the installer as an ordinary user with no root access.
+# Asking for sudo there looks like a hang in `curl | bash`, so a non-root
+# install must land in $HOME/.local/bin without ever spawning sudo.
+test_non_root_install_uses_home_local_bin_without_sudo() {
+  if [ "$(id -u)" = "0" ]; then
+    echo "skipping non-root install test: running as root"
+    return 0
+  fi
+
+  local tmp
+  tmp="$(mktemp -d)"
+  trap 'rm -rf "$tmp"' RETURN
+
+  local tmp_home="$tmp/home"
+  mkdir -p "$tmp_home"
+  _setup_sandbox "$tmp"
+  cat >"$tmp/stub-bin/sudo" <<'STUB'
+#!/usr/bin/env bash
+printf 'sudo invoked: %s\n' "$*" >>"$MULTICA_TEST_SUDO_LOG"
+exit 1
+STUB
+  chmod +x "$tmp/stub-bin/sudo"
+
+  if ! PATH="$tmp/stub-bin:/usr/bin:/bin" \
+    HOME="$tmp_home" \
+    MULTICA_TEST_ARCHIVE="$tmp/multica.tar.gz" \
+    MULTICA_TEST_SUDO_LOG="$tmp/sudo.log" \
+    bash "$ROOT_DIR/scripts/install.sh" >"$tmp/install.out" 2>"$tmp/install.err"; then
+    echo "non-root install.sh exited non-zero" >&2
+    cat "$tmp/install.out" >&2 || true
+    cat "$tmp/install.err" >&2 || true
+    return 1
+  fi
+
+  if [[ ! -x "$tmp_home/.local/bin/multica" ]]; then
+    echo "expected the binary at \$HOME/.local/bin/multica" >&2
+    cat "$tmp/install.out" >&2 || true
+    cat "$tmp/install.err" >&2 || true
+    return 1
+  fi
+  if [[ -e "$tmp/sudo.log" ]]; then
+    echo "installer must not invoke sudo for an unprivileged user" >&2
+    cat "$tmp/sudo.log" >&2
+    return 1
+  fi
+  if ! grep -Fq "is not on PATH in this shell yet" "$tmp/install.err"; then
+    echo "expected a reopen-terminal hint when ~/.local/bin is off PATH" >&2
+    cat "$tmp/install.err" >&2 || true
+    return 1
+  fi
+}
+
+test_non_root_install_uses_home_local_bin_without_sudo
 test_brew_install_failure_falls_back_to_release_binary
 test_brew_tap_failure_falls_back_to_release_binary
 test_remote_ssh_install_prints_token_login_hint

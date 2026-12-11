@@ -299,23 +299,32 @@ install_cli_binary() {
 
   tar -xzf "$tmp_dir/multica.tar.gz" -C "$tmp_dir" multica
 
-  # Try /usr/local/bin first, fall back to ~/.local/bin. Tests and scripted
-  # installs can override the first choice with MULTICA_BIN_DIR.
-  local bin_dir="${MULTICA_BIN_DIR:-/usr/local/bin}"
-  if [ -w "$bin_dir" ]; then
-    mv "$tmp_dir/multica" "$bin_dir/multica"
-  elif command_exists sudo; then
-    sudo mv "$tmp_dir/multica" "$bin_dir/multica"
-  else
-    bin_dir="$HOME/.local/bin"
-    mkdir -p "$bin_dir"
-    mv "$tmp_dir/multica" "$bin_dir/multica"
-    chmod +x "$bin_dir/multica"
-    # Add to PATH if not already there
-    if ! echo "$PATH" | tr ':' '\n' | grep -q "^$bin_dir$"; then
-      export PATH="$bin_dir:$PATH"
-      add_to_path "$bin_dir"
+  # Never prompt for sudo: shared hosts run the installer as an ordinary
+  # user, so a credential prompt would look like a hang in `curl | bash`. Root
+  # (or an already-writable /usr/local/bin) gets the system-wide location;
+  # every other user gets $HOME/.local/bin. MULTICA_BIN_DIR overrides both.
+  local bin_dir="${MULTICA_BIN_DIR:-}"
+  if [ -z "$bin_dir" ]; then
+    if [ "$(id -u)" = "0" ] || [ -w /usr/local/bin ]; then
+      bin_dir=/usr/local/bin
+    else
+      bin_dir="$HOME/.local/bin"
     fi
+  fi
+  if ! mkdir -p "$bin_dir" 2>/dev/null || [ ! -w "$bin_dir" ]; then
+    fail "Cannot write to $bin_dir. Set MULTICA_BIN_DIR to a writable directory and re-run."
+  fi
+  if ! mv "$tmp_dir/multica" "$bin_dir/multica"; then
+    fail "Failed to install the CLI to $bin_dir."
+  fi
+  chmod +x "$bin_dir/multica"
+
+  # The installer runs as a child process, so export only covers this script;
+  # persist the directory for future shells and tell the user to reopen one.
+  if ! echo "$PATH" | tr ':' '\n' | grep -qx "$bin_dir"; then
+    export PATH="$bin_dir:$PATH"
+    add_to_path "$bin_dir"
+    warn "$bin_dir is not on PATH in this shell yet. Reopen the terminal (or run: export PATH=\"$bin_dir:\$PATH\") before using multica."
   fi
 
   rm -rf "$tmp_dir"
@@ -698,8 +707,9 @@ main() {
         echo "  MULTICA_INSTALL_DIR   Self-host server install directory"
         echo "                        (default: \$HOME/.multica/server)"
         echo "  MULTICA_BIN_DIR       Target directory for the CLI binary when"
-        echo "                        installing from GitHub Releases"
-        echo "                        (default: /usr/local/bin, then \$HOME/.local/bin)"
+        echo "                        installing from GitHub Releases. Never asks"
+        echo "                        for sudo: root uses /usr/local/bin, other"
+        echo "                        users use \$HOME/.local/bin"
         echo "  MULTICA_SELFHOST_REF  Git ref to check out for self-host assets"
         echo "                        (default: latest release tag, falling back to main)"
         echo "  MULTICA_CLI_RELEASE_BASE_URL"
