@@ -1067,6 +1067,10 @@ export interface AppConfigResponse {
   analytics_environment?: string;
   daemon_server_url?: string;
   daemon_app_url?: string;
+  /** Operator-hosted CLI installer mirror base; clients render
+   * `<base>/install.sh` and `<base>/install.ps1`. Absent on deployments that
+   * install from GitHub Releases. */
+  cli_install_base_url?: string;
   daemon_setup_target?: "cloud" | "self_host" | "unknown";
   workspace_creation_disabled?: boolean;
   /** Whether this deployment offers the self-hosted Git provider integration
@@ -1380,6 +1384,7 @@ export const AppConfigSchema = z.object({
   analytics_environment: OptionalStringSchema,
   daemon_server_url: OptionalStringSchema,
   daemon_app_url: OptionalStringSchema,
+  cli_install_base_url: OptionalStringSchema,
   daemon_setup_target: z.enum(["cloud", "self_host", "unknown"]).optional().catch("unknown"),
   workspace_creation_disabled: BooleanWithDefaultSchema(false).optional(),
   vcs_integration_available: BooleanWithDefaultSchema(false).optional(),
@@ -1402,6 +1407,7 @@ export const EMPTY_APP_CONFIG: AppConfigResponse = {
   allow_private_cli_callback: false,
   daemon_server_url: "",
   daemon_app_url: "",
+  cli_install_base_url: "",
   daemon_setup_target: "unknown",
   workspace_creation_disabled: false,
   vcs_integration_available: false,

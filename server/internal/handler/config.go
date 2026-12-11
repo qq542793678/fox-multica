@@ -44,6 +44,11 @@ type AppConfig struct {
 	// with the operator's own domains instead of Multica Cloud defaults.
 	DaemonServerURL string `json:"daemon_server_url,omitempty"`
 	DaemonAppURL    string `json:"daemon_app_url,omitempty"`
+	// CliInstallBaseURL points the web app at an operator-hosted CLI
+	// installer mirror: <base>/install.sh and <base>/install.ps1, plus the
+	// release artifacts those scripts download. Omitted when unset so
+	// clients keep showing the public GitHub commands.
+	CliInstallBaseURL string `json:"cli_install_base_url,omitempty"`
 	// Explicit even when URLs are omitted, so clients never infer Cloud from
 	// missing self-host configuration. Older clients ignore this additive field.
 	DaemonSetupTarget string `json:"daemon_setup_target"`
@@ -158,6 +163,7 @@ func (h *Handler) GetConfig(w http.ResponseWriter, r *http.Request) {
 	}
 	config.DaemonServerURL, config.DaemonAppURL = daemonSetupURLsFromEnv()
 	config.DaemonSetupTarget = "self_host"
+	config.CliInstallBaseURL = normalizePublicURL(os.Getenv("MULTICA_CLI_INSTALL_BASE_URL"))
 	config.VCSIntegrationAvailable = h.cfg.VCSIntegrationEnabled
 	config.ThemeStoreEnabled = h.ThemeStore != nil
 	config.FeatureFlags = featureflags.EvaluateFrontendPublicFlags(r.Context(), h.FeatureFlags)

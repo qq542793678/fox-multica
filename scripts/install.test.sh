@@ -236,6 +236,50 @@ STUB
   fi
 }
 
+test_remote_ssh_hint_uses_multica_app_url_override() {
+  local tmp
+  tmp="$(mktemp -d)"
+  trap 'rm -rf "$tmp"' RETURN
+
+  _setup_sandbox "$tmp"
+  cat >"$tmp/stub-bin/brew" <<'STUB'
+#!/usr/bin/env bash
+case "${1:-}" in
+  tap)
+    exit 0
+    ;;
+  install)
+    echo "simulated brew install failure" >&2
+    exit 42
+    ;;
+  list)
+    exit 1
+    ;;
+  *)
+    exit 0
+    ;;
+esac
+STUB
+  chmod +x "$tmp/stub-bin/brew"
+
+  (
+    export SSH_CONNECTION="192.0.2.10 54321 198.51.100.20 22"
+    export MULTICA_APP_URL="https://app.example.test/"
+    _run_installer "$tmp"
+  )
+
+  if ! grep -q "https://app.example.test/settings?tab=tokens" "$tmp/install.out"; then
+    echo "expected MULTICA_APP_URL-based API Tokens URL in installer output" >&2
+    cat "$tmp/install.out" >&2 || true
+    return 1
+  fi
+  if grep -q "https://multica.ai/settings?tab=tokens" "$tmp/install.out"; then
+    echo "did not expect default cloud API Tokens URL when MULTICA_APP_URL is set" >&2
+    cat "$tmp/install.out" >&2 || true
+    return 1
+  fi
+}
+
 # ---------------------------------------------------------------------------
 # --with-server: the probed port and the printed port must both be the port
 # Docker Compose reported (#6145)
@@ -833,10 +877,81 @@ test_with_server_stops_without_compose_v2() {
   _require_compose_preflight_failure "$tmp" "no compose v2" "Docker Compose v2 is required" || return 1
 }
 
+# A deployment whose machines cannot reach GitHub points the installer at an
+# operator-hosted mirror: the latest tag comes from <base>/latest and the
+# archive from <base>/<tag>/, with no GitHub traffic at all.
+test_release_mirror_base_url_installs_from_mirror() {
+  local tmp
+  tmp="$(mktemp -d)"
+  trap 'rm -rf "$tmp"' RETURN
+
+  _setup_sandbox "$tmp"
+  cat >"$tmp/stub-bin/curl" <<'STUB'
+#!/usr/bin/env bash
+printf '%s\n' "$*" >>"$MULTICA_TEST_CURL_LOG"
+if [[ "$*" == *"/latest"* ]]; then
+  printf 'v0.3.2\n'
+  exit 0
+fi
+out=""
+while [[ $# -gt 0 ]]; do
+  case "$1" in
+    -o)
+      out="$2"
+      shift 2
+      ;;
+    *)
+      shift
+      ;;
+  esac
+done
+if [[ -z "$out" ]]; then
+  echo "stub curl expected -o" >&2
+  exit 2
+fi
+cp "$MULTICA_TEST_ARCHIVE" "$out"
+STUB
+  chmod +x "$tmp/stub-bin/curl"
+
+  if ! PATH="$tmp/stub-bin:$tmp/install-bin:/usr/bin:/bin" \
+    MULTICA_BIN_DIR="$tmp/install-bin" \
+    MULTICA_TEST_ARCHIVE="$tmp/multica.tar.gz" \
+    MULTICA_TEST_CURL_LOG="$tmp/curl.log" \
+    MULTICA_CLI_RELEASE_BASE_URL="https://mirror.example.com/cli/" \
+    bash "$ROOT_DIR/scripts/install.sh" >"$tmp/install.out" 2>"$tmp/install.err"; then
+    echo "install.sh with MULTICA_CLI_RELEASE_BASE_URL exited non-zero" >&2
+    cat "$tmp/install.out" >&2 || true
+    cat "$tmp/install.err" >&2 || true
+    return 1
+  fi
+
+  if [[ ! -x "$tmp/install-bin/multica" ]]; then
+    echo "expected mirror-installed binary at $tmp/install-bin/multica" >&2
+    return 1
+  fi
+
+  if ! grep -Fq "https://mirror.example.com/cli/latest" "$tmp/curl.log"; then
+    echo "expected the latest tag to be read from the mirror" >&2
+    cat "$tmp/curl.log" >&2
+    return 1
+  fi
+  if ! grep -Fq "https://mirror.example.com/cli/v0.3.2/multica-cli-0.3.2-" "$tmp/curl.log"; then
+    echo "expected the release archive to be downloaded from the mirror" >&2
+    cat "$tmp/curl.log" >&2
+    return 1
+  fi
+  if grep -q "github.com" "$tmp/curl.log"; then
+    echo "mirror install must not contact GitHub" >&2
+    cat "$tmp/curl.log" >&2
+    return 1
+  fi
+}
+
 test_brew_install_failure_falls_back_to_release_binary
 test_brew_tap_failure_falls_back_to_release_binary
 test_remote_ssh_install_prints_token_login_hint
 test_local_install_does_not_print_token_login_hint
+test_remote_ssh_hint_uses_multica_app_url_override
 test_with_server_uses_compose_published_ports
 test_with_server_fails_when_compose_port_is_unavailable
 test_with_server_refuses_ports_already_in_use
@@ -845,4 +960,5 @@ test_with_server_stops_on_compose_too_old_for_name
 test_with_server_stops_without_compose_v2
 test_with_server_fails_when_checkout_does_not_land
 test_cli_lookup_failure_does_not_claim_up_to_date
+test_release_mirror_base_url_installs_from_mirror
 echo "install.sh tests passed"

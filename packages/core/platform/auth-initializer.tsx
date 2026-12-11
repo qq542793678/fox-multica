@@ -98,6 +98,9 @@ export function AuthInitializer({
           daemonAppUrl: cfg.daemon_app_url,
           daemonSetupTarget,
         });
+        configStore.getState().setCliInstallBaseUrl(
+          normalizeCommandURL(cfg.cli_install_base_url),
+        );
         configStore.getState().setFeatureFlags(cfg.feature_flags);
         configStore.getState().setServerVersion(cfg.server_version);
         // Absent on every server that predates the worktree save gate, which

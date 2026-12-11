@@ -140,6 +140,33 @@ func TestGetConfigUsesDaemonServerURLOverride(t *testing.T) {
 	}
 }
 
+// TestGetConfigExposesCliInstallBaseURL covers deployments whose machines
+// cannot reach GitHub: the web app must learn the operator-hosted installer
+// base from /api/config so the "Add a computer" command points at it.
+func TestGetConfigExposesCliInstallBaseURL(t *testing.T) {
+	t.Setenv("MULTICA_CLI_INSTALL_BASE_URL", " https://downloads.example.com/cli/ ")
+
+	req := httptest.NewRequest(http.MethodGet, "/api/config", nil)
+	var cfg AppConfig
+	testutil.Call(t, testHandler.GetConfig, req).Want(http.StatusOK).JSON(&cfg)
+	if cfg.CliInstallBaseURL != "https://downloads.example.com/cli" {
+		t.Fatalf("cli_install_base_url: want normalized mirror base, got %q", cfg.CliInstallBaseURL)
+	}
+}
+
+// TestGetConfigOmitsCliInstallBaseURLWhenUnset keeps the public response shape
+// unchanged for deployments that install from GitHub Releases.
+func TestGetConfigOmitsCliInstallBaseURLWhenUnset(t *testing.T) {
+	t.Setenv("MULTICA_CLI_INSTALL_BASE_URL", "")
+
+	req := httptest.NewRequest(http.MethodGet, "/api/config", nil)
+	var cfg AppConfig
+	testutil.Call(t, testHandler.GetConfig, req).Want(http.StatusOK).JSON(&cfg)
+	if cfg.CliInstallBaseURL != "" {
+		t.Fatalf("cli_install_base_url: want omitted, got %q", cfg.CliInstallBaseURL)
+	}
+}
+
 func TestGetConfigDeclaresDaemonSetupTarget(t *testing.T) {
 	for _, tt := range []struct {
 		name, appURL, wantTarget, wantServerURL string

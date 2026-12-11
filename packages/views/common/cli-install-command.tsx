@@ -1,30 +1,16 @@
 "use client";
 
 import type { ReactNode } from "react";
+import { useConfigStore } from "@multica/core/config";
 import {
   Tabs,
   TabsContent,
   TabsList,
   TabsTrigger,
 } from "@multica/ui/components/ui/tabs";
+import { cliInstallCommands } from "./cli-install-commands";
 
-/**
- * The Multica CLI install commands, one per platform family.
- *
- * Three surfaces render install instructions — the runtimes "add computer"
- * dialog, onboarding's CLI card, and the landing download page. They read the
- * commands from here instead of each hardcoding a string, which is how Windows
- * silently went missing from all of them while scripts/install.ps1 sat in the
- * repo. The scripts' own headers are the source of truth.
- */
-export const CLI_INSTALL_COMMANDS = {
-  macosLinux:
-    "curl -fsSL https://raw.githubusercontent.com/multica-ai/multica/main/scripts/install.sh | bash",
-  windows:
-    "irm https://raw.githubusercontent.com/multica-ai/multica/main/scripts/install.ps1 | iex",
-} as const;
-
-export type CliInstallPlatform = keyof typeof CLI_INSTALL_COMMANDS;
+export type CliInstallPlatform = "macosLinux" | "windows";
 
 /** Tab order. macOS / Linux stays first so the default matches the old single command. */
 const PLATFORMS = [
@@ -58,6 +44,8 @@ export function CliInstallCommand({
   classNames?: { list?: string; trigger?: string };
   children: (command: string) => ReactNode;
 }) {
+  const baseUrl = useConfigStore((state) => state.cliInstallBaseUrl);
+  const commands = cliInstallCommands(baseUrl);
   return (
     <Tabs defaultValue={PLATFORMS[0]}>
       <TabsList
@@ -77,7 +65,7 @@ export function CliInstallCommand({
       </TabsList>
       {PLATFORMS.map((platform) => (
         <TabsContent key={platform} value={platform}>
-          {children(CLI_INSTALL_COMMANDS[platform])}
+          {children(commands[platform])}
         </TabsContent>
       ))}
     </Tabs>

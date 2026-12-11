@@ -17,6 +17,11 @@ $RepoWebUrl    = "https://github.com/multica-ai/multica"
 $DefaultInstallDir = Join-Path $env:USERPROFILE ".multica\server"
 $InstallDir    = if ($env:MULTICA_INSTALL_DIR) { $env:MULTICA_INSTALL_DIR } else { $DefaultInstallDir }
 
+# Optional artifact mirror: <base>/latest (tag) and
+# <base>/<tag>/multica-cli-<version>-windows-<arch>.zip. Empty keeps the
+# previous GitHub Releases behavior.
+$CliReleaseBaseUrl = if ($env:MULTICA_CLI_RELEASE_BASE_URL) { $env:MULTICA_CLI_RELEASE_BASE_URL.TrimEnd('/') } else { "" }
+
 # Host ports Compose reported after `up -d`; set by Setup-Server and reused by
 # the summary so the health check and the printed URLs cannot diverge.
 $script:SelfHostBackendPort  = $null
@@ -207,6 +212,11 @@ function Assert-ComposeSupportsSelfHost {
 
 function Get-LatestVersion {
     try {
+        if ($CliReleaseBaseUrl) {
+            $content = (Invoke-WebRequest -Uri "$CliReleaseBaseUrl/latest" -UseBasicParsing -ErrorAction Stop).Content
+            $text = if ($content -is [byte[]]) { [System.Text.Encoding]::UTF8.GetString($content) } else { [string]$content }
+            return $text.Trim()
+        }
         $release = Invoke-RestMethod -Uri "https://api.github.com/repos/multica-ai/multica/releases/latest" -ErrorAction Stop
         return $release.tag_name
     } catch {
@@ -354,7 +364,11 @@ function Get-InstalledCliVersion {
 # CLI Installation
 # ---------------------------------------------------------------------------
 function Install-CliBinary {
-    Write-Info "Installing Multica CLI from GitHub Releases..."
+    if ($CliReleaseBaseUrl) {
+        Write-Info "Installing Multica CLI from $CliReleaseBaseUrl..."
+    } else {
+        Write-Info "Installing Multica CLI from GitHub Releases..."
+    }
 
     if (-not [Environment]::Is64BitOperatingSystem) {
         Write-Fail "Multica requires a 64-bit Windows installation."
@@ -368,7 +382,11 @@ function Install-CliBinary {
     }
 
     $version = $latest.TrimStart('v')
-    $url = "https://github.com/multica-ai/multica/releases/download/$latest/multica-cli-$version-windows-$arch.zip"
+    if ($CliReleaseBaseUrl) {
+        $url = "$CliReleaseBaseUrl/$latest/multica-cli-$version-windows-$arch.zip"
+    } else {
+        $url = "https://github.com/multica-ai/multica/releases/download/$latest/multica-cli-$version-windows-$arch.zip"
+    }
     $tmpDir = Join-Path ([System.IO.Path]::GetTempPath()) "multica-install"
 
     if (Test-Path $tmpDir) { Remove-Item $tmpDir -Recurse -Force }
@@ -383,7 +401,11 @@ function Install-CliBinary {
     }
 
     # Verify SHA256 checksum
-    $checksumUrl = "https://github.com/multica-ai/multica/releases/download/$latest/checksums.txt"
+    if ($CliReleaseBaseUrl) {
+        $checksumUrl = "$CliReleaseBaseUrl/$latest/checksums.txt"
+    } else {
+        $checksumUrl = "https://github.com/multica-ai/multica/releases/download/$latest/checksums.txt"
+    }
     try {
         $checksums = Invoke-WebRequest -Uri $checksumUrl -UseBasicParsing -ErrorAction Stop
         $checksumContent = if ($checksums.Content -is [byte[]]) {

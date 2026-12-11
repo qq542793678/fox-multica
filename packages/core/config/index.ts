@@ -19,6 +19,9 @@ interface ConfigState {
   allowPrivateCliCallback: boolean;
   daemonServerUrl: string;
   daemonAppUrl: string;
+  // Operator-hosted CLI installer mirror base, normalized without a trailing
+  // slash. Empty means the public GitHub install commands.
+  cliInstallBaseUrl: string;
   daemonConfigStatus: DaemonConfigStatus;
   daemonSetupTarget: DaemonSetupTarget;
   // Self-host gate (#3433): when true, every "Create workspace" affordance
@@ -74,6 +77,7 @@ interface ConfigState {
     daemonSetupTarget?: DaemonSetupTarget;
   }) => void;
   setDaemonConfigStatus: (status: DaemonConfigStatus) => void;
+  setCliInstallBaseUrl: (url?: string) => void;
   setFeatureFlags: (flags?: Record<string, boolean>) => void;
   setServerVersion: (version?: string) => void;
   setLocalWorktreeSupported: (supported?: boolean) => void;
@@ -94,6 +98,7 @@ export const configStore = createStore<ConfigState>((set) => ({
   allowPrivateCliCallback: false,
   daemonServerUrl: "",
   daemonAppUrl: "",
+  cliInstallBaseUrl: "",
   daemonConfigStatus: "loading",
   daemonSetupTarget: "unknown",
   workspaceCreationDisabled: false,
@@ -134,6 +139,7 @@ export const configStore = createStore<ConfigState>((set) => ({
     daemonConfigStatus: "ready",
   }),
   setDaemonConfigStatus: (daemonConfigStatus) => set({ daemonConfigStatus }),
+  setCliInstallBaseUrl: (url = "") => set({ cliInstallBaseUrl: url }),
   setFeatureFlags: (flags = {}) => set({ featureFlags: { ...flags } }),
   setServerVersion: (version = "") => set({ serverVersion: version }),
   setLocalWorktreeSupported: (supported = false) =>

@@ -19,6 +19,14 @@ REPO_WEB_URL="https://github.com/multica-ai/multica"  # without .git, for GitHub
 INSTALL_DIR="${MULTICA_INSTALL_DIR:-$HOME/.multica/server}"
 BREW_PACKAGE="multica-ai/tap/multica"
 
+# Optional artifact mirror. When set, the installer resolves the latest CLI
+# tag from <base>/latest and downloads archives from
+# <base>/<tag>/multica-cli-<version>-<os>-<arch>.tar.gz instead of GitHub
+# Releases, so deployments whose machines cannot reach GitHub can still
+# install and upgrade the CLI. Empty keeps the previous GitHub behavior.
+CLI_RELEASE_BASE_URL="${MULTICA_CLI_RELEASE_BASE_URL:-}"
+CLI_RELEASE_BASE_URL="${CLI_RELEASE_BASE_URL%/}"
+
 # Host ports Compose reported after `up -d`; set by setup_server and reused by
 # the summary so the health check and the printed URLs cannot diverge.
 SELFHOST_BACKEND_PORT=""
@@ -55,9 +63,14 @@ print_remote_server_token_hint() {
     return
   fi
 
+  # Self-hosted installers point MULTICA_APP_URL at their own deployment so
+  # the hint sends the operator to the right API Tokens page.
+  local app_url="${MULTICA_APP_URL:-https://multica.ai}"
+  app_url="${app_url%/}"
+
   printf "  ${BOLD}Looks like a remote/SSH session.${RESET} Browser login may not be able to call back to this machine's localhost.\n"
   printf "  Token login is usually simpler here:\n"
-  printf "     1. On your local computer, open ${CYAN}https://multica.ai/settings?tab=tokens${RESET}\n"
+  printf "     1. On your local computer, open ${CYAN}%s/settings?tab=tokens${RESET}\n" "$app_url"
   printf "        and create a token under ${BOLD}Settings > API Tokens${RESET}.\n"
   printf "     2. On this server, run:\n"
   printf "        ${CYAN}multica login --token <YOUR_TOKEN>${RESET}\n"
@@ -250,17 +263,31 @@ install_cli_brew() {
 }
 
 install_cli_binary() {
-  info "Installing Multica CLI from GitHub Releases..."
+  if [ -n "$CLI_RELEASE_BASE_URL" ]; then
+    info "Installing Multica CLI from $CLI_RELEASE_BASE_URL..."
+  else
+    info "Installing Multica CLI from GitHub Releases..."
+  fi
 
-  # Get latest release tag
+  # Get latest release tag. A mirror publishes the same tag in a plain
+  # <base>/latest file so the lookup never touches GitHub.
   local latest
-  latest=$(curl -sI "$REPO_WEB_URL/releases/latest" 2>/dev/null | grep -i '^location:' | sed 's/.*tag\///' | tr -d '\r\n' || true)
+  if [ -n "$CLI_RELEASE_BASE_URL" ]; then
+    latest=$(curl -fsSL "$CLI_RELEASE_BASE_URL/latest" 2>/dev/null | tr -d '\r\n' || true)
+  else
+    latest=$(curl -sI "$REPO_WEB_URL/releases/latest" 2>/dev/null | grep -i '^location:' | sed 's/.*tag\///' | tr -d '\r\n' || true)
+  fi
   if [ -z "$latest" ]; then
     fail "Could not determine latest release. Check your network connection."
   fi
 
   local version="${latest#v}"
-  local url="https://github.com/multica-ai/multica/releases/download/${latest}/multica-cli-${version}-${OS}-${ARCH}.tar.gz"
+  local url
+  if [ -n "$CLI_RELEASE_BASE_URL" ]; then
+    url="${CLI_RELEASE_BASE_URL}/${latest}/multica-cli-${version}-${OS}-${ARCH}.tar.gz"
+  else
+    url="https://github.com/multica-ai/multica/releases/download/${latest}/multica-cli-${version}-${OS}-${ARCH}.tar.gz"
+  fi
   local tmp_dir
   tmp_dir=$(mktemp -d)
 
@@ -306,6 +333,10 @@ add_to_path() {
 }
 
 get_latest_version() {
+  if [ -n "$CLI_RELEASE_BASE_URL" ]; then
+    curl -fsSL "$CLI_RELEASE_BASE_URL/latest" 2>/dev/null | tr -d '\r\n' || true
+    return
+  fi
   # grep exits 1 when no match; use `|| true` to avoid triggering pipefail
   curl -sI "$REPO_WEB_URL/releases/latest" 2>/dev/null | grep -i '^location:' | sed 's/.*tag\///' | tr -d '\r\n' || true
 }
@@ -405,7 +436,7 @@ install_cli() {
     fi
 
     info "Multica CLI $current_ver installed, latest is $latest_ver — upgrading..."
-    if command_exists brew && brew list "$BREW_PACKAGE" >/dev/null 2>&1; then
+    if [ -z "$CLI_RELEASE_BASE_URL" ] && command_exists brew && brew list "$BREW_PACKAGE" >/dev/null 2>&1; then
       upgrade_cli_brew
     else
       install_cli_binary
@@ -417,7 +448,7 @@ install_cli() {
     return 0
   fi
 
-  if command_exists brew; then
+  if [ -z "$CLI_RELEASE_BASE_URL" ] && command_exists brew; then
     install_cli_brew || install_cli_binary
   else
     install_cli_binary
@@ -660,6 +691,10 @@ main() {
         echo "                        (default: /usr/local/bin, then \$HOME/.local/bin)"
         echo "  MULTICA_SELFHOST_REF  Git ref to check out for self-host assets"
         echo "                        (default: latest release tag, falling back to main)"
+        echo "  MULTICA_CLI_RELEASE_BASE_URL"
+        echo "                        Operator-hosted CLI mirror base; resolves"
+        echo "                        <base>/latest and <base>/<tag>/ archives"
+        echo "                        instead of GitHub Releases"
         echo ""
         echo "After installation, run 'multica setup' to configure your environment."
         exit 0

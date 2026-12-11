@@ -1,16 +1,19 @@
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { describe, expect, it } from "vitest";
-import {
-  CLI_INSTALL_COMMANDS,
-  CliInstallCommand,
-} from "./cli-install-command";
+import { configStore } from "@multica/core/config";
+import { afterEach, describe, expect, it } from "vitest";
+import { CliInstallCommand } from "./cli-install-command";
+import { CLI_INSTALL_COMMANDS } from "./cli-install-commands";
 
 const LABELS = {
   group: "Choose your platform",
   macosLinux: "macOS / Linux",
   windows: "Windows",
 };
+
+afterEach(() => {
+  configStore.setState({ cliInstallBaseUrl: "" });
+});
 
 function renderSwitch() {
   return render(
@@ -60,5 +63,19 @@ describe("CliInstallCommand", () => {
     await user.keyboard("{ArrowRight}");
 
     expect(screen.getByText(CLI_INSTALL_COMMANDS.windows)).toBeInTheDocument();
+  });
+
+  it("uses the operator-hosted mirror when the deployment configures one", () => {
+    configStore.setState({
+      cliInstallBaseUrl: "https://downloads.example.com/cli",
+    });
+
+    renderSwitch();
+
+    expect(
+      screen.getByText(
+        "curl -fsSL https://downloads.example.com/cli/install.sh | bash",
+      ),
+    ).toBeInTheDocument();
   });
 });
