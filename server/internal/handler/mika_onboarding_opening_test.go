@@ -23,8 +23,25 @@ func TestMikaOnboardingOpeningCoversEveryAcceptedLanguage(t *testing.T) {
 		if !strings.Contains(opening, "Mika") {
 			t.Errorf("language %q dropped the agent name: %s", language, opening)
 		}
-		if !strings.Contains(opening, "Multica") {
+		if !strings.Contains(opening, "天灵灵") {
 			t.Errorf("language %q never names the product: %s", language, opening)
+		}
+	}
+}
+
+// The deployment is white-labelled: the opening must name 天灵灵, not the
+// upstream product, and introduce Mika as the shared assistant rather than an
+// upstream-sounding title.
+func TestMikaOpeningUsesTheDeploymentBrand(t *testing.T) {
+	opening := buildMikaOnboardingOpening("zh", "小精灵", "灵工")
+	for _, bad := range []string{"Multica", "Chief of Staff"} {
+		if strings.Contains(opening, bad) {
+			t.Errorf("opening still contains %q:\n%s", bad, opening)
+		}
+	}
+	for _, want := range []string{"天灵灵", "共享助手"} {
+		if !strings.Contains(opening, want) {
+			t.Errorf("opening is missing %q:\n%s", want, opening)
 		}
 	}
 }

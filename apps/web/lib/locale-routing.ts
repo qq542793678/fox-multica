@@ -1,4 +1,5 @@
 import {
+  DEFAULT_LOCALE,
   matchLocale,
   SUPPORTED_LOCALES,
   type SupportedLocale,
@@ -15,20 +16,16 @@ export function isSupportedLocale(
   );
 }
 
+// A remembered language choice wins; everyone else gets the product default.
+// The deployment is Chinese-first, so the browser's Accept-Language no longer
+// decides the app language: an English-UI browser still opens 天灵灵 in
+// Chinese until the member picks a language in Settings (which persists the
+// cookie and the account's `user.language`).
 export function resolveLocaleFromSignals({
   cookieLocale,
-  acceptLanguage,
 }: {
   cookieLocale?: string | null;
-  acceptLanguage?: string | null;
 }): SupportedLocale {
-  const candidates: string[] = [];
-  if (cookieLocale) candidates.push(cookieLocale);
-
-  for (const part of (acceptLanguage ?? "").split(",")) {
-    const tag = part.split(";")[0]?.trim();
-    if (tag) candidates.push(tag);
-  }
-
-  return matchLocale(candidates);
+  if (cookieLocale) return matchLocale([cookieLocale]);
+  return DEFAULT_LOCALE;
 }

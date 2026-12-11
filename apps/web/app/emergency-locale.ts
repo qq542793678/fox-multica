@@ -1,10 +1,12 @@
 import { matchLocale, type SupportedLocale } from "@multica/core/i18n";
 import { createBrowserCookieLocaleAdapter } from "@multica/core/i18n/browser";
 
+// Last-resort locale for the emergency boundary: only an explicit choice
+// counts. The product default (Simplified Chinese) applies otherwise, in step
+// with the app's locale resolution.
 export function resolveEmergencyLocale(): SupportedLocale {
   const adapter = createBrowserCookieLocaleAdapter();
   let cookieLocale: string | null = null;
-  let browserLocales: readonly string[] = [];
 
   try {
     cookieLocale = adapter.getUserChoice();
@@ -12,13 +14,5 @@ export function resolveEmergencyLocale(): SupportedLocale {
     // A blocked cookie should not be able to break the last-resort UI.
   }
 
-  try {
-    browserLocales = adapter.getSystemPreferences();
-  } catch {
-    // Browser language detection is best-effort in the emergency boundary.
-  }
-
-  return matchLocale(
-    [cookieLocale ?? "", ...browserLocales].filter(Boolean),
-  );
+  return matchLocale(cookieLocale ? [cookieLocale] : []);
 }

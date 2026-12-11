@@ -38,10 +38,10 @@ const (
 // instructions it is stored on the row: description is an owner-editable field
 // and the product does not reclaim it after creation.
 var mikaAgentDescriptions = map[string]string{
-	"en": "Your workspace Chief of Staff. 小精灵 turns goals into issues, coordinates agents, and helps build reusable workflows.",
-	"zh": "你的工作区 Chief of Staff。小精灵会把目标转化为任务、协调智能体，并帮你建立可复用的工作流。",
-	"ko": "워크스페이스의 Chief of Staff입니다. 小精灵가 목표를 태스크로 구체화하고 에이전트를 조율하며 재사용 가능한 워크플로 구성을 돕습니다.",
-	"ja": "ワークスペースの Chief of Staff。小精灵 は目標をタスクに落とし込み、エージェントを調整し、再利用できるワークフローづくりを支援します。",
+	"en": "Your workspace's shared assistant. 小精灵 helps the team get started with 天灵灵, turns goals into issues, and coordinates agents.",
+	"zh": "你的工作区共享助手。小精灵会帮你快速上手天灵灵、把目标转化为任务，并协调合适的智能体。",
+	"ko": "워크스페이스의 공용 어시스턴트입니다. 小精灵가 天灵灵 사용을 돕고 목표를 태스크로 구체화하며 에이전트를 조율합니다.",
+	"ja": "ワークスペースの共有アシスタント。小精灵 は 天灵灵 の使い方を案内し、目標をタスクに落とし込み、エージェントを調整します。",
 }
 
 type createMikaAgentRequest struct {

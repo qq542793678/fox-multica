@@ -166,8 +166,8 @@ func TestMikaSystemInstructionsUsesTheCurrentDisplayName(t *testing.T) {
 		t.Fatal("the name placeholder must be substituted")
 	}
 	// The product identity is still stated, just not as the display name.
-	if !strings.Contains(renamed, "built-in system agent (小精灵)") {
-		t.Fatal("prompt should still identify itself as Multica's built-in agent")
+	if !strings.Contains(renamed, "built-in shared assistant for a 天灵灵 workspace") {
+		t.Fatal("prompt should still identify itself as 天灵灵's built-in shared assistant")
 	}
 
 	if blank := service.MikaSystemInstructions("   "); !strings.HasPrefix(blank, "You are 小精灵,") {
