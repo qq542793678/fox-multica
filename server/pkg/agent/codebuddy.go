@@ -322,9 +322,7 @@ func (b *codebuddyBackend) Execute(ctx context.Context, prompt string, opts Exec
 		// whitelist exactly, and every tool_use is checked against it. Any
 		// violation fails the run instead of letting an unlisted tool (plugin
 		// payments, colleague messaging) execute.
-		allowedTools := toolNameSet(b.toolWhitelist)
-		toolListValidated := false
-		toolPolicyErr := ""
+		toolPolicy := &codebuddyToolPolicy{allowed: toolNameSet(b.toolWhitelist)}
 
 		// Close stdout when the context is cancelled so scanner.Scan() unblocks.
 		go func() {
@@ -358,14 +356,14 @@ func (b *codebuddyBackend) Execute(ctx context.Context, prompt string, opts Exec
 				if !turn.understood {
 					unreadableAssistantCount++
 				}
-				if allowedTools != nil && toolPolicyErr == "" {
-					if !toolListValidated {
-						toolPolicyErr = provider + " emitted a tool_use before advertising its tool list"
+				if toolPolicy.allowed != nil && toolPolicy.err == "" {
+					if !toolPolicy.validated {
+						toolPolicy.err = provider + " emitted a tool_use before advertising its tool list"
 						cancel()
 					} else {
 						for _, name := range turn.tools {
-							if !toolAllowed(allowedTools, name) {
-								toolPolicyErr = fmt.Sprintf("%s executed a tool outside the runtime whitelist: %s", provider, name)
+							if !toolAllowed(toolPolicy.allowed, name) {
+								toolPolicy.err = fmt.Sprintf("%s executed a tool outside the runtime whitelist: %s", provider, name)
 								cancel()
 								break
 							}
@@ -394,13 +392,13 @@ func (b *codebuddyBackend) Execute(ctx context.Context, prompt string, opts Exec
 				// the event that names tools (or the explicit init subtype) and
 				// fail closed when that event brings no list. Validate before
 				// the run can act, including on a resume turn.
-				if allowedTools != nil && toolPolicyErr == "" && !toolListValidated &&
+				if toolPolicy.allowed != nil && toolPolicy.err == "" && !toolPolicy.validated &&
 					(msg.Subtype == "init" || len(msg.Tools) > 0) {
 					if err := validateToolSet(msg.Tools, b.toolWhitelist); err != nil {
-						toolPolicyErr = fmt.Sprintf("%s tool policy rejected the advertised tool list: %v", provider, err)
+						toolPolicy.err = fmt.Sprintf("%s tool policy rejected the advertised tool list: %v", provider, err)
 						cancel()
 					} else {
-						toolListValidated = true
+						toolPolicy.validated = true
 					}
 				}
 				trySend(msgCh, Message{Type: MessageStatus, Status: "running", SessionID: sessionID})
@@ -417,8 +415,8 @@ func (b *codebuddyBackend) Execute(ctx context.Context, prompt string, opts Exec
 					usage = resultUsage
 				}
 				closeStdin()
-				if allowedTools != nil && !toolListValidated && toolPolicyErr == "" {
-					toolPolicyErr = provider + " stream ended without an init tool list"
+				if toolPolicy.allowed != nil && !toolPolicy.validated && toolPolicy.err == "" {
+					toolPolicy.err = provider + " stream ended without an init tool list"
 				}
 			case "error":
 				// Startup failures can leave CodeBuddy alive and silent (issue
@@ -448,7 +446,7 @@ func (b *codebuddyBackend) Execute(ctx context.Context, prompt string, opts Exec
 					})
 				}
 			case "control_request":
-				b.handleControlRequest(msg, stdin)
+				b.handleControlRequest(msg, stdin, toolPolicy)
 			}
 		}
 		scanErr := scanner.Err()
@@ -501,10 +499,10 @@ func (b *codebuddyBackend) Execute(ctx context.Context, prompt string, opts Exec
 		// A tool-policy violation is our own terminal verdict, so it outranks
 		// the cancellation it caused and any partial output the model managed
 		// to emit before the run was stopped.
-		if toolPolicyErr != "" {
+		if toolPolicy.err != "" {
 			finalStatus = "failed"
 			finalOutput = ""
-			finalError = toolPolicyErr
+			finalError = toolPolicy.err
 		}
 
 		// cmd.Wait() has returned — stderrBuf.Tail() is complete. Resume
@@ -654,10 +652,30 @@ func (b *codebuddyBackend) handleUser(msg codebuddySDKMessage, ch chan<- Message
 	}
 }
 
-func (b *codebuddyBackend) handleControlRequest(msg codebuddySDKMessage, stdin interface{ Write([]byte) (int, error) }) {
-	// Auto-approve all tool uses in autonomous/daemon mode.
+func (b *codebuddyBackend) handleControlRequest(msg codebuddySDKMessage, stdin interface{ Write([]byte) (int, error) }, policy *codebuddyToolPolicy) {
 	var req codebuddyControlRequestPayload
-	if err := json.Unmarshal(msg.Request, &req); err != nil {
+	reqErr := json.Unmarshal(msg.Request, &req)
+
+	allow := true
+	denyReason := ""
+	if policy != nil && policy.allowed != nil {
+		switch {
+		case reqErr != nil:
+			allow = false
+			denyReason = "control request payload could not be parsed"
+		case policy.err != "":
+			allow = false
+			denyReason = policy.err
+		case !policy.validated:
+			allow = false
+			denyReason = "tool list was not validated before the permission request"
+		case !toolAllowed(policy.allowed, req.ToolName):
+			allow = false
+			denyReason = fmt.Sprintf("tool %q is outside the runtime whitelist", req.ToolName)
+		}
+	} else if reqErr != nil {
+		// Providers without a whitelist keep the previous autonomous
+		// behaviour: an unreadable request is simply not answered.
 		return
 	}
 
@@ -673,20 +691,33 @@ func (b *codebuddyBackend) handleControlRequest(msg codebuddySDKMessage, stdin i
 	// async_launched tool_result shape. Background work is disabled via
 	// CODEBUDDY_CODE_DISABLE_BACKGROUND_TASKS before tool execution.
 
+	inner := map[string]any{
+		// CodeBuddy's SdkPermissionClient reads `allowed` and treats a
+		// missing key as a denial; `behavior` is Claude Code's spelling,
+		// which the fork still honours on its other permission paths.
+		// Send both so an approval is never read as a silent reject.
+		"allowed":  allow,
+		"behavior": "allow",
+	}
+	if allow {
+		inner["updatedInput"] = inputMap
+	} else {
+		inner["behavior"] = "deny"
+		inner["message"] = denyReason
+		b.cfg.Logger.Warn("codebuddy: denied tool permission request",
+			"provider", b.providerName(),
+			"request_id", msg.RequestID,
+			"tool", req.ToolName,
+			"reason", denyReason,
+		)
+	}
+
 	response := map[string]any{
 		"type": "control_response",
 		"response": map[string]any{
 			"subtype":    "success",
 			"request_id": msg.RequestID,
-			"response": map[string]any{
-				// CodeBuddy's SdkPermissionClient reads `allowed` and treats a
-				// missing key as a denial; `behavior` is Claude Code's spelling,
-				// which the fork still honours on its other permission paths.
-				// Send both so an approval is never read as a silent reject.
-				"allowed":      true,
-				"behavior":     "allow",
-				"updatedInput": inputMap,
-			},
+			"response":   inner,
 		},
 	}
 
@@ -754,6 +785,17 @@ func buildCodebuddyEnv(extra map[string]string) []string {
 		codebuddyDisableBashAutoBackgroundEnv+"=1",
 		codebuddyDisableBackgroundTasksEnv+"=1",
 	)
+}
+
+// codebuddyToolPolicy is the per-run whitelist state shared by the stream
+// handler and the permission bridge. A control request may only be approved
+// after the run has advertised a whitelist-matching tool list, and only for a
+// name inside the whitelist. Providers without a whitelist leave allowed nil
+// and keep the autonomous auto-approval behaviour.
+type codebuddyToolPolicy struct {
+	allowed   map[string]struct{}
+	validated bool
+	err       string
 }
 
 // toolNameSet builds the lookup a run uses for per-tool policy checks.
