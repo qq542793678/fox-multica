@@ -25,6 +25,11 @@ func fakeCodebuddyCLI(t *testing.T, lines ...string) string {
 
 func runFakeCodebuddy(t *testing.T, whitelist []string, lines ...string) Result {
 	t.Helper()
+	return runFakeCodebuddyWithOptions(t, whitelist, ExecOptions{}, lines...)
+}
+
+func runFakeCodebuddyWithOptions(t *testing.T, whitelist []string, opts ExecOptions, lines ...string) Result {
+	t.Helper()
 	backend := &codebuddyBackend{
 		cfg: Config{
 			ExecutablePath: fakeCodebuddyCLI(t, lines...),
@@ -35,7 +40,8 @@ func runFakeCodebuddy(t *testing.T, whitelist []string, lines ...string) Result 
 	}
 	ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
 	defer cancel()
-	session, err := backend.Execute(ctx, "hi", ExecOptions{Cwd: t.TempDir()})
+	opts.Cwd = t.TempDir()
+	session, err := backend.Execute(ctx, "hi", opts)
 	if err != nil {
 		t.Fatalf("Execute: %v", err)
 	}
@@ -122,5 +128,21 @@ func TestCodebuddyAcceptsExactToolSet(t *testing.T) {
 	)
 	if result.Status != "completed" {
 		t.Fatalf("status = %q, error = %q", result.Status, result.Error)
+	}
+}
+
+// A resume turn launches a fresh CLI process, so its advertised tool list must
+// be re-validated before its first tool runs, exactly like a first turn.
+func TestCodebuddyValidatesToolListOnResume(t *testing.T) {
+	result := runFakeCodebuddyWithOptions(t, []string{"Bash", "Read"},
+		ExecOptions{ResumeSessionID: "previous-session"},
+		`{"type":"system","subtype":"init","tools":["Bash","Read","MessageColleague"]}`,
+		`{"type":"result","subtype":"success","result":"done","session_id":"previous-session"}`,
+	)
+	if result.Status != "failed" {
+		t.Fatalf("status = %q, want failed", result.Status)
+	}
+	if !strings.Contains(result.Error, "unknown=[MessageColleague]") {
+		t.Fatalf("error = %q, want the resume turn to reject the unknown tool", result.Error)
 	}
 }
