@@ -514,7 +514,7 @@ async function probeCliBinary(
       execFile(
         bin,
         ["version", "--output", "json"],
-        { timeout: 5_000 },
+        { timeout: 5_000, windowsHide: true },
         (err, out) => {
           if (err) reject(err);
           else resolve(out);
@@ -939,7 +939,12 @@ async function probeLocalRuntimes(): Promise<LocalRuntimeProbe> {
     execFile(
       bin,
       ["daemon", "probe-runtimes", ...profileArgs(active.name)],
-      { timeout: 15_000, env: desktopSpawnEnv(), maxBuffer: 64 * 1024 },
+      {
+        timeout: 15_000,
+        env: desktopSpawnEnv(),
+        maxBuffer: 64 * 1024,
+        windowsHide: true,
+      },
       (error, stdout) => {
         if (error) {
           resolve({ probeResult: "error" });
@@ -1065,7 +1070,11 @@ async function startDaemon(
     execFile(
       bin,
       args,
-      { timeout: DAEMON_START_EXEC_TIMEOUT_MS, env: desktopSpawnEnv() },
+      {
+        timeout: DAEMON_START_EXEC_TIMEOUT_MS,
+        env: desktopSpawnEnv(),
+        windowsHide: true,
+      },
       (err) => {
         if (err) {
           currentState = "stopped";
@@ -1131,15 +1140,20 @@ async function stopDaemon(
 
   return new Promise((resolve) => {
     // The CLI's forced stop includes the existing 40s shutdown budget.
-    execFile(bin, args, { timeout: options.force ? 55_000 : 15_000 }, (err) => {
-      if (err) {
-        resolve({ success: false, error: err.message });
-      } else {
-        resolve({ success: true });
-      }
-      currentState = "stopped";
-      sendStatus({ state: "stopped" });
-    });
+    execFile(
+      bin,
+      args,
+      { timeout: options.force ? 55_000 : 15_000, windowsHide: true },
+      (err) => {
+        if (err) {
+          resolve({ success: false, error: err.message });
+        } else {
+          resolve({ success: true });
+        }
+        currentState = "stopped";
+        sendStatus({ state: "stopped" });
+      },
+    );
   });
 }
 
