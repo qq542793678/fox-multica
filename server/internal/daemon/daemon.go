@@ -2761,6 +2761,19 @@ probeLoop:
 			version, err = detectAgentVersion(ctx, agent.Command{Path: resolved.Path}.ForVersionProbe(name))
 		}
 		if err != nil {
+			// A probe can fail in two very different ways. "Could not read a
+			// version" is transient — retry and otherwise leave whatever is
+			// registered alone. A typed version rejection parsed the version
+			// and confirmed the binary is unsupported (the WorkBuddy app or
+			// bundled CLI is older than this build drives); retrying cannot
+			// change that, and keeping an already-registered runtime online
+			// would hand it work it has proven it cannot serve. Classify
+			// before the retry loop so a confirmed verdict never spends its
+			// budget pretending to be a hiccup.
+			if rejected, confirmed := agent.ConfirmedVersionRejection(err); confirmed {
+				d.logger.Warn("skip registering runtime: version too old", "name", name, "version", rejected, "error", err)
+				return builtinProbeResult{version: rejected, reason: err.Error(), verdict: builtinProbeBelowMinimum}
+			}
 			lastErr = err
 			if time.Since(startedAt) >= runtimeVersionProbeRetryWindow {
 				break

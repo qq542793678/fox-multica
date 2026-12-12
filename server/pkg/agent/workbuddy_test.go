@@ -148,6 +148,28 @@ func TestWorkBuddyArgPolicyConfinement(t *testing.T) {
 	if !strings.Contains(strings.Join(args, "\x00"), "--model\x00glm-5.4") {
 		t.Fatal("the user model override should still be accepted")
 	}
+
+	// --tools only narrows the built-in set; the plugin surface must also be
+	// denied by name or a real run advertises it anyway.
+	denied := map[string]bool{}
+	for i, arg := range args {
+		if arg != "--disallowedTools" {
+			continue
+		}
+		for j := i + 1; j < len(args) && !strings.HasPrefix(args[j], "--"); j++ {
+			denied[args[j]] = true
+		}
+	}
+	for _, tool := range workBuddyBlockedPluginTools {
+		if !denied[tool] {
+			t.Errorf("%q is not in --disallowedTools; a real WorkBuddy run would still advertise it", tool)
+		}
+	}
+	for _, tool := range WorkBuddyToolWhitelist {
+		if denied[tool] {
+			t.Errorf("%q is both whitelisted and disallowed", tool)
+		}
+	}
 }
 
 func TestWorkBuddyToolWhitelistExcludesPluginSurface(t *testing.T) {
@@ -245,10 +267,10 @@ func writeTestKeyblob(t *testing.T, dataDir string) {
 }
 
 func TestWorkBuddyCheckMinimumVersion(t *testing.T) {
-	if err := checkMinimumVersion("WorkBuddy.app", "5.12.3", workBuddyAppVersionMinimum); err != nil {
+	if err := checkWorkBuddyAppVersion("5.12.3", workBuddyAppVersionMinimum); err != nil {
 		t.Fatalf("equal version rejected: %v", err)
 	}
-	if err := checkMinimumVersion("WorkBuddy.app", "5.11.9", workBuddyAppVersionMinimum); err == nil {
+	if err := checkWorkBuddyAppVersion("5.11.9", workBuddyAppVersionMinimum); err == nil {
 		t.Fatal("older app version accepted")
 	}
 }

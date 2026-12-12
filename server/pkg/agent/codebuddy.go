@@ -31,8 +31,10 @@ type codebuddyBackend struct {
 	// needs this to keep user-installed plugin tools (payments, spreadsheets)
 	// out of daemon tasks; codebuddy deliberately inherits all scopes.
 	strictMCP bool
-	// toolWhitelist, when non-empty, is passed as --tools and removes every
-	// tool not named here, including MCP tools and agent-to-agent messaging.
+	// toolWhitelist, when non-empty, is passed as --tools and restricts the
+	// CLI's built-in tool set. It does not remove plugin-provided tools: a run
+	// still advertises them unless they are named in --disallowedTools (see
+	// disallowedTools).
 	toolWhitelist []string
 }
 
@@ -86,7 +88,11 @@ var workbuddyBlockedArgs = func() map[string]blockedArgMode {
 type codebuddyArgPolicy struct {
 	strictMCP     bool
 	toolWhitelist []string
-	blockedArgs   map[string]blockedArgMode
+	// disallowedTools are denied by name on top of the daemon's fixed
+	// interactive-tool denials. --tools only narrows the built-in set, so
+	// plugin tools a provider must not expose have to be named here.
+	disallowedTools []string
+	blockedArgs     map[string]blockedArgMode
 }
 
 func (b *codebuddyBackend) argPolicy() codebuddyArgPolicy {
@@ -94,6 +100,7 @@ func (b *codebuddyBackend) argPolicy() codebuddyArgPolicy {
 	if b.providerName() == "workbuddy" {
 		policy.strictMCP = b.strictMCP
 		policy.toolWhitelist = b.toolWhitelist
+		policy.disallowedTools = workBuddyBlockedPluginTools
 		policy.blockedArgs = workbuddyBlockedArgs
 	}
 	return policy
@@ -127,6 +134,9 @@ func buildCodebuddyArgsWithPolicy(opts ExecOptions, logger *slog.Logger, policy 
 		// would match nothing despite what the CLI's own help text claims.
 		"--disallowedTools", "AskUserQuestion", "EnterPlanMode", "ExitPlanMode",
 	}
+	// --disallowedTools is variadic: these follow the fixed names above so the
+	// flag consumes them, and --tools below ends the list.
+	args = append(args, policy.disallowedTools...)
 	if len(policy.toolWhitelist) > 0 {
 		args = append(args, "--tools", strings.Join(policy.toolWhitelist, ","))
 	}

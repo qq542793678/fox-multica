@@ -202,7 +202,7 @@ func ValidateWorkBuddyRuntime(ctx context.Context, install WorkBuddyInstall) (Wo
 	if err != nil {
 		return WorkBuddyRuntimeProbe{}, err
 	}
-	if err := checkMinimumVersion("WorkBuddy.app", appVersion, workBuddyAppVersionMinimum); err != nil {
+	if err := checkWorkBuddyAppVersion(appVersion, workBuddyAppVersionMinimum); err != nil {
 		return WorkBuddyRuntimeProbe{}, err
 	}
 	cliVersion, err := DetectWorkBuddyCLIVersion(ctx, install.ElectronPath)
@@ -226,17 +226,31 @@ func ValidateWorkBuddyRuntime(ctx context.Context, install WorkBuddyInstall) (Wo
 	return WorkBuddyRuntimeProbe{CLIVersion: cliVersion, KeyID: keyID}, nil
 }
 
-func checkMinimumVersion(name, detected, minimum string) error {
+// WorkBuddyAppVersionBelowMinimumError is a CONFIRMED unsupported app version:
+// the version string parsed, and it is older than the bundling contract this
+// build drives. It is a distinct type so the daemon can tell that verdict from
+// a probe that merely failed to read a version, and demote an already
+// registered runtime instead of treating the rejection as transient.
+type WorkBuddyAppVersionBelowMinimumError struct {
+	Detected string
+	Minimum  string
+}
+
+func (e *WorkBuddyAppVersionBelowMinimumError) Error() string {
+	return fmt.Sprintf("WorkBuddy.app version %s is below the required %s", e.Detected, e.Minimum)
+}
+
+func checkWorkBuddyAppVersion(detected, minimum string) error {
 	got, err := parseSemver(detected)
 	if err != nil {
-		return fmt.Errorf("cannot parse %s version %q: %w", name, detected, err)
+		return fmt.Errorf("cannot parse WorkBuddy.app version %q: %w", detected, err)
 	}
 	want, err := parseSemver(minimum)
 	if err != nil {
-		return fmt.Errorf("invalid minimum %s version %q: %w", name, minimum, err)
+		return fmt.Errorf("invalid minimum WorkBuddy.app version %q: %w", minimum, err)
 	}
 	if got.lessThan(want) {
-		return fmt.Errorf("%s version %s is below the required %s", name, detected, minimum)
+		return &WorkBuddyAppVersionBelowMinimumError{Detected: detected, Minimum: minimum}
 	}
 	return nil
 }
@@ -452,6 +466,38 @@ var WorkBuddyToolWhitelist = []string{
 	"DeferExecuteTool",
 }
 
+// workBuddyBlockedPluginTools is the plugin-provided surface the desktop app
+// adds on top of the CLI's built-in catalog. --tools does not remove these, so
+// they are denied by name: agent-to-agent messaging and colleague/channel
+// management can message the user's coworkers, and the media generation tools
+// spend the account's credits. Names were measured from a real WorkBuddy 5.12.3
+// init event; a future plugin with an unlisted name is outside this list's
+// reach, which is why the daemon also keeps strict MCP.
+var workBuddyBlockedPluginTools = []string{
+	"SendMessage",
+	"TeamCreate",
+	"TeamDelete",
+	"ImageGen",
+	"LibraryUpload",
+	"VideoGen",
+	"AudioTranscribe",
+	"A2AGetAgentCard",
+	"A2ASendMessage",
+	"A2AGetTask",
+	"A2ACancelTask",
+	"ListMcpResources",
+	"ReadMcpResource",
+	"MessageColleague",
+	"SpeakInChannel",
+	"ChannelTasks",
+	"CreateColleague",
+	"CreateChannel",
+	"ListColleagues",
+	"ManageChannel",
+	"DeleteColleague",
+	"ManageColleague",
+}
+
 // workBuddyStaticModels is the model catalog WorkBuddy advertises to a signed-in
 // desktop session (observed over the app's ACP session/new). There is no
 // session-free discovery channel for the headless CLI, so the list is static;
@@ -515,6 +561,12 @@ const crypto = require('crypto');
 const log = function () {
   try { fs.writeSync(2, '[workbuddy] ' + Array.prototype.join.call(arguments, ' ') + '\n'); } catch (e) {}
 };
+
+// The CLI creates the credential bootstrap socket, so an explicit chmod after
+// connect would leave it group/world-readable for the whole handshake. Strip
+// group and other (and execute, which a socket does not need) at creation
+// time; files and run directories created by the CLI inherit a private mode.
+process.umask(0o177);
 
 const appRoot = path.resolve(path.dirname(process.execPath), '..');
 const cli = path.join(appRoot, 'Resources', 'app.asar.unpacked', 'cli', 'bin', 'codebuddy');
@@ -593,6 +645,15 @@ function connectBootstrap() {
   c.once('connect', function () {
     connected = true;
     clearTimeout(bootWatchdog);
+    // The CLI creates this socket; lock it down to the owner before the key
+    // goes through it. Its lifetime spans only the handshake, so this is also
+    // where the effective mode is measured for the run log.
+    try {
+      fs.chmodSync(bootSock, 0o600);
+      log('bootstrap.sock mode=0' + (fs.statSync(bootSock).mode & 0o777).toString(8));
+    } catch (e) {
+      log('bootstrap.sock chmod failed:', e.message);
+    }
     c.write(JSON.stringify({
       version: 1,
       sessionId: sessionId,
@@ -605,6 +666,10 @@ function connectBootstrap() {
         asymmetricUnavailable: 'missing-key',
       },
     }) + '\n');
+    // Drop the Buffer copy as soon as the frame is queued. The base64 text
+    // only ever exists in this process's memory, and nothing is written to
+    // disk or to the log.
+    protectorKey.fill(0);
   });
   c.on('data', function () { c.end(); });
   c.on('error', function () {

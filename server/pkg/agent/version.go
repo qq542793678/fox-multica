@@ -248,3 +248,20 @@ func CheckMinVersion(agentType, detectedVersion string) error {
 	}
 	return nil
 }
+
+// ConfirmedVersionRejection reports whether err is a version verdict that
+// parsed a version and confirmed it is unsupported, and returns the rejected
+// version. It returns false for errors that only mean a version could not be
+// read: only a confirmed verdict may take a live runtime offline, because a
+// transient probe failure must leave whatever is registered alone.
+func ConfirmedVersionRejection(err error) (string, bool) {
+	var below *BelowMinimumError
+	if errors.As(err, &below) {
+		return below.Detected, true
+	}
+	var app *WorkBuddyAppVersionBelowMinimumError
+	if errors.As(err, &app) {
+		return app.Detected, true
+	}
+	return "", false
+}
