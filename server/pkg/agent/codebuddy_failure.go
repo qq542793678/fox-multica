@@ -65,7 +65,7 @@ func (r *byteCountingReader) Read(p []byte) (int, error) {
 	return n, err
 }
 
-func codebuddyFailureDiagnostic(errMsg string, obs streamProtocolObservation, stdoutBytes, stderrBytes int64) string {
+func codebuddyFailureDiagnostic(provider, errMsg string, obs streamProtocolObservation, stdoutBytes, stderrBytes int64) string {
 	const maxDetailBytes = 8192
 	const truncated = " [truncated]"
 	detail := sanitizeAgentDiagnostic(errMsg)
@@ -74,8 +74,8 @@ func codebuddyFailureDiagnostic(errMsg string, obs streamProtocolObservation, st
 	}
 	// Keep this numeric/boolean line in sync with taskfailure's filter. Counts
 	// are diagnostic evidence and must never act as provider HTTP status codes.
-	return fmt.Sprintf("%s\n[codebuddy protocol: exit_code=%d stdout_bytes=%d stderr_bytes=%d event_count=%d invalid_event_count=%d assistant_event_count=%d tool_use_count=%d saw_result=%t result_is_error=%t result_bytes=%d last_assistant_bytes=%d scanner_error=%t]",
-		detail, obs.exitCode, stdoutBytes, stderrBytes, obs.eventCount, obs.invalidEventCount,
+	return fmt.Sprintf("%s\n[%s protocol: exit_code=%d stdout_bytes=%d stderr_bytes=%d event_count=%d invalid_event_count=%d assistant_event_count=%d tool_use_count=%d saw_result=%t result_is_error=%t result_bytes=%d last_assistant_bytes=%d scanner_error=%t]",
+		detail, provider, obs.exitCode, stdoutBytes, stderrBytes, obs.eventCount, obs.invalidEventCount,
 		obs.assistantEventCount, obs.toolUseCount, obs.sawResult, obs.resultIsError,
 		obs.resultBytes, obs.lastAssistantBytes, obs.scannerError)
 }

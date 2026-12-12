@@ -152,6 +152,7 @@ var (
 		"claude":        "claude",
 		"codearts":      "codearts",
 		"codebuddy":     "codebuddy",
+		"workbuddy":     "workbuddy",
 		"codex":         "codex",
 		"copilot":       "copilot",
 		"cursor":        "cursor",

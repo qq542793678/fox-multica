@@ -347,7 +347,7 @@ func skillsDirPath(workDir, provider string) string {
 	case "claude":
 		// Claude Code natively discovers skills from .claude/skills/ in the workdir.
 		return filepath.Join(workDir, ".claude", "skills")
-	case "codebuddy":
+	case "codebuddy", "workbuddy":
 		// CodeBuddy Code is a Claude Code fork but uses its own native
 		// project-level skill directory .codebuddy/skills/, not
 		// .claude/skills/. See https://www.codebuddy.ai/docs/cli/skills.

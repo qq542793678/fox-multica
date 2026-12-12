@@ -424,7 +424,7 @@ type Config struct {
 }
 
 // New creates a Backend for the given agent type.
-// Supported types: "claude", "codebuddy", "codex", "copilot", "opencode", "codearts", "deveco", "openclaw", "hermes", "pi", "cursor", "kimi", "reasonix", "dsh", "kiro", "antigravity", "qoder", "qoderclicn", "traecli", "grok", "qwen", "qwenpaw", "mcode", "muse".
+// Supported types: "claude", "codebuddy", "workbuddy", "codex", "copilot", "opencode", "codearts", "deveco", "openclaw", "hermes", "pi", "cursor", "kimi", "reasonix", "dsh", "kiro", "antigravity", "qoder", "qoderclicn", "traecli", "grok", "qwen", "qwenpaw", "mcode", "muse".
 //
 // SupportedTypes is the canonical whitelist of agent types eligible to back a
 // custom runtime profile. It MUST stay in lockstep with the
@@ -446,6 +446,7 @@ type Config struct {
 var SupportedTypes = []string{
 	"claude",
 	"codebuddy",
+	"workbuddy",
 	"codex",
 	"copilot",
 	"opencode",
@@ -538,6 +539,8 @@ func New(agentType string, cfg Config) (Backend, error) {
 		return &claudeBackend{cfg: cfg}, nil
 	case "codebuddy":
 		return &codebuddyBackend{cfg: cfg}, nil
+	case "workbuddy":
+		return newWorkBuddyBackend(cfg)
 	case "codex":
 		return &codexBackend{cfg: cfg}, nil
 	case "copilot":
@@ -619,6 +622,7 @@ var launchHeaders = map[string]string{
 	"antigravity": "agy -p (non-interactive)",
 	"claude":      "claude (stream-json)",
 	"codebuddy":   "codebuddy (stream-json)",
+	"workbuddy":   "WorkBuddy.app Electron (stream-json)",
 	"codex":       "codex app-server",
 	"copilot":     "copilot (json)",
 	"cursor":      "cursor-agent (stream-json)",

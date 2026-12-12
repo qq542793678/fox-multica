@@ -218,7 +218,7 @@ func runtimeConfigPath(workDir, provider string) string {
 	switch provider {
 	case "claude":
 		return filepath.Join(workDir, "CLAUDE.md")
-	case "codebuddy":
+	case "codebuddy", "workbuddy":
 		// CodeBuddy Code's native memory file is CODEBUDDY.md, not
 		// CLAUDE.md — see https://www.codebuddy.ai/docs/cli/codebuddy-dir
 		// ("CODEBUDDY.md / .codebuddy/CODEBUDDY.md — Project-level memory

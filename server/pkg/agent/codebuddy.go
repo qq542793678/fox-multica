@@ -19,6 +19,38 @@ import (
 // and runContext for zero-timeout = no-deadline semantics.
 type codebuddyBackend struct {
 	cfg Config
+	// provider overrides the runtime identity used in launch logs, errors and
+	// protocol observations. Empty means "codebuddy"; the WorkBuddy backend
+	// reuses this implementation with provider "workbuddy".
+	provider string
+	// executable overrides cfg.ExecutablePath when set. WorkBuddy uses it for
+	// the generated Electron host wrapper, because the thing to spawn is not
+	// the discovered binary itself.
+	executable string
+	// strictMCP makes every run load only the managed --mcp-config. WorkBuddy
+	// needs this to keep user-installed plugin tools (payments, spreadsheets)
+	// out of daemon tasks; codebuddy deliberately inherits all scopes.
+	strictMCP bool
+	// toolWhitelist, when non-empty, is passed as --tools and removes every
+	// tool not named here, including MCP tools and agent-to-agent messaging.
+	toolWhitelist []string
+}
+
+func (b *codebuddyBackend) providerName() string {
+	if b.provider != "" {
+		return b.provider
+	}
+	return "codebuddy"
+}
+
+func (b *codebuddyBackend) executablePath() string {
+	if b.executable != "" {
+		return b.executable
+	}
+	if b.cfg.ExecutablePath != "" {
+		return b.cfg.ExecutablePath
+	}
+	return "codebuddy"
 }
 
 // codebuddyBlockedArgs are flags hardcoded by the daemon that must not be
@@ -35,7 +67,43 @@ var codebuddyBlockedArgs = map[string]blockedArgMode{
 	"--effort": blockedWithValue,
 }
 
+// workbuddyBlockedArgs adds the confinement flags WorkBuddy's policy owns.
+// Letting custom_args reopen MCP scopes or name arbitrary tools would undo the
+// plugin-tool exclusion.
+var workbuddyBlockedArgs = func() map[string]blockedArgMode {
+	blocked := make(map[string]blockedArgMode, len(codebuddyBlockedArgs)+3)
+	for name, mode := range codebuddyBlockedArgs {
+		blocked[name] = mode
+	}
+	blocked["--tools"] = blockedWithValue
+	blocked["--strict-mcp-config"] = blockedStandalone
+	blocked["--settings"] = blockedWithValue
+	return blocked
+}()
+
+// codebuddyArgPolicy carries the confinement flags a caller adds on top of the
+// codebuddy protocol defaults.
+type codebuddyArgPolicy struct {
+	strictMCP     bool
+	toolWhitelist []string
+	blockedArgs   map[string]blockedArgMode
+}
+
+func (b *codebuddyBackend) argPolicy() codebuddyArgPolicy {
+	policy := codebuddyArgPolicy{blockedArgs: codebuddyBlockedArgs}
+	if b.providerName() == "workbuddy" {
+		policy.strictMCP = b.strictMCP
+		policy.toolWhitelist = b.toolWhitelist
+		policy.blockedArgs = workbuddyBlockedArgs
+	}
+	return policy
+}
+
 func buildCodebuddyArgs(opts ExecOptions, logger *slog.Logger) []string {
+	return buildCodebuddyArgsWithPolicy(opts, logger, codebuddyArgPolicy{blockedArgs: codebuddyBlockedArgs})
+}
+
+func buildCodebuddyArgsWithPolicy(opts ExecOptions, logger *slog.Logger, policy codebuddyArgPolicy) []string {
 	args := []string{
 		"-p",
 		"--output-format", "stream-json",
@@ -59,20 +127,28 @@ func buildCodebuddyArgs(opts ExecOptions, logger *slog.Logger) []string {
 		// would match nothing despite what the CLI's own help text claims.
 		"--disallowedTools", "AskUserQuestion", "EnterPlanMode", "ExitPlanMode",
 	}
-	// NOTE: --strict-mcp-config is deliberately never passed. It means "only
-	// use servers from --mcp-config", which drops CodeBuddy's user, project
-	// AND local scopes. Measured against CodeBuddy 2.x with one real MCP
-	// server registered per scope, using process spawns as the oracle:
+	if len(policy.toolWhitelist) > 0 {
+		args = append(args, "--tools", strings.Join(policy.toolWhitelist, ","))
+	}
+	if policy.strictMCP {
+		args = append(args, "--strict-mcp-config")
+	}
+	// NOTE for the codebuddy policy: --strict-mcp-config is deliberately never
+	// passed there. It means "only use servers from --mcp-config", which drops
+	// CodeBuddy's user, project AND local scopes. Measured against CodeBuddy 2.x
+	// with one real MCP server registered per scope, using process spawns as the
+	// oracle:
 	//
 	//	--mcp-config only ....... managed + user + local  <- what we want
 	//	--mcp-config + strict ... managed only
 	//	strict only ............. nothing at all
 	//
-	// The union is also what mergeRuntimeAndAgentMcpConfig promises: adding
-	// one managed server must not disable the user's own. CodeBuddy applies
-	// it natively, and a managed entry already wins a same-name collision
-	// (verified), so the daemon does not pre-merge — see the codebuddy note
-	// in loadRuntimeMcpServerConfigs.
+	// The union is also what mergeRuntimeAndAgentMcpConfig promises: adding one
+	// managed server must not disable the user's own. CodeBuddy applies it
+	// natively, and a managed entry already wins a same-name collision
+	// (verified), so the daemon does not pre-merge — see the codebuddy note in
+	// loadRuntimeMcpServerConfigs. WorkBuddy deliberately takes the opposite
+	// policy: it must not load the desktop app's plugin servers.
 	if opts.Model != "" {
 		args = append(args, "--model", opts.Model)
 	}
@@ -88,30 +164,40 @@ func buildCodebuddyArgs(opts ExecOptions, logger *slog.Logger) []string {
 	if opts.ResumeSessionID != "" {
 		args = append(args, "--resume", opts.ResumeSessionID)
 	}
-	args = append(args, filterCustomArgs(opts.ExtraArgs, codebuddyBlockedArgs, logger)...)
-	args = append(args, filterCustomArgs(opts.CustomArgs, codebuddyBlockedArgs, logger)...)
+	args = append(args, filterCustomArgs(opts.ExtraArgs, policy.blockedArgs, logger)...)
+	args = append(args, filterCustomArgs(opts.CustomArgs, policy.blockedArgs, logger)...)
 	return args
 }
 
 func (b *codebuddyBackend) Execute(ctx context.Context, prompt string, opts ExecOptions) (*Session, error) {
-	execPath := b.cfg.ExecutablePath
-	if execPath == "" {
-		execPath = "codebuddy"
+	provider := b.providerName()
+	execPath := b.executablePath()
+	if provider == "workbuddy" {
+		// The WorkBuddy CLI is not directly runnable: it needs its Electron
+		// host for the credential bootstrap. Materialize that wrapper on each
+		// run so an upgraded app, a removed keyblob, or a rebuilt launcher is
+		// observed here instead of failing inside the CLI.
+		launcher, err := EnsureWorkBuddyLauncher(b.cfg.ExecutablePath)
+		if err != nil {
+			return nil, err
+		}
+		execPath = launcher
 	}
 	if _, err := exec.LookPath(execPath); err != nil {
-		return nil, fmt.Errorf("codebuddy executable not found at %q: %w", execPath, err)
+		return nil, fmt.Errorf("%s executable not found at %q: %w", provider, execPath, err)
 	}
 
 	timeout := opts.Timeout
 	runCtx, cancel := runContext(ctx, timeout)
 
-	args := buildCodebuddyArgs(opts, b.cfg.Logger)
+	args := buildCodebuddyArgsWithPolicy(opts, b.cfg.Logger, b.argPolicy())
 
 	// A managed agent config is written to a temp file and added with
 	// --mcp-config, which ADDS to whatever CodeBuddy loads from its own user,
-	// project and local scopes — buildCodebuddyArgs never passes
-	// --strict-mcp-config, so those stay on. A managed entry wins a same-name
-	// collision natively.
+	// project and local scopes. WorkBuddy opts into --strict-mcp-config, so
+	// only the managed file is read and the user's plugin MCP servers stay out;
+	// with no managed file, an explicit empty config gives strict mode
+	// something to select and yields no servers at all.
 	//
 	// Three-state, as everywhere else: a JSON `null` means "inherit the runtime
 	// configuration" and skips the flag entirely, while an explicitly empty
@@ -127,6 +213,8 @@ func (b *codebuddyBackend) Execute(ctx context.Context, prompt string, opts Exec
 		mcpConfigPath = path
 		mcpFileCleanup = func() { cleanupMcpConfigTemp(mcpConfigPath) }
 		args = append(args, "--mcp-config", mcpConfigPath)
+	} else if b.strictMCP {
+		args = append(args, "--mcp-config", `{"mcpServers":{}}`)
 	}
 	// Clean up the temp file if we return before the goroutine takes ownership.
 	defer func() {
@@ -151,12 +239,12 @@ func (b *codebuddyBackend) Execute(ctx context.Context, prompt string, opts Exec
 	stdout, err := cmd.StdoutPipe()
 	if err != nil {
 		cancel()
-		return nil, fmt.Errorf("codebuddy stdout pipe: %w", err)
+		return nil, fmt.Errorf("%s stdout pipe: %w", provider, err)
 	}
 	stdin, err := cmd.StdinPipe()
 	if err != nil {
 		cancel()
-		return nil, fmt.Errorf("codebuddy stdin pipe: %w", err)
+		return nil, fmt.Errorf("%s stdin pipe: %w", provider, err)
 	}
 	var closeStdinOnce sync.Once
 	closeStdin := func() { closeStdinOnce.Do(func() { _ = stdin.Close() }) }
@@ -167,10 +255,10 @@ func (b *codebuddyBackend) Execute(ctx context.Context, prompt string, opts Exec
 	if err := startOwnedProcessTree(cmd, b.cfg.Logger); err != nil {
 		closeStdin()
 		cancel()
-		return nil, fmt.Errorf("start codebuddy: %w", err)
+		return nil, fmt.Errorf("start %s: %w", provider, err)
 	}
 
-	b.cfg.Logger.Info("codebuddy started", "pid", cmd.Process.Pid, "cwd", opts.Cwd, "model", opts.Model)
+	b.cfg.Logger.Info("agent started", "provider", provider, "pid", cmd.Process.Pid, "cwd", opts.Cwd, "model", opts.Model)
 
 	// cmd.Start() succeeded — transfer temp file ownership to the goroutine.
 	mcpFileCleanup = nil
@@ -291,7 +379,7 @@ func (b *codebuddyBackend) Execute(ctx context.Context, prompt string, opts Exec
 				}
 				topLevelError = strings.TrimSpace(msg.Error)
 				if topLevelError == "" {
-					topLevelError = "codebuddy emitted a top-level error event without details"
+					topLevelError = provider + " emitted a top-level error event without details"
 				}
 				if !sawStartedEvent && runCtx.Err() == nil {
 					fatalStartupError = true
@@ -333,10 +421,10 @@ func (b *codebuddyBackend) Execute(ctx context.Context, prompt string, opts Exec
 
 		completionGuardError := ""
 		if sawBackgroundTask {
-			completionGuardError = "codebuddy emitted a background task system event; Multica-managed runs require foreground execution (set CODEBUDDY_CODE_DISABLE_BACKGROUND_TASKS=1)"
+			completionGuardError = provider + " emitted a background task system event; Multica-managed runs require foreground execution (set CODEBUDDY_CODE_DISABLE_BACKGROUND_TASKS=1)"
 		}
 		finalStatus, finalOutput, finalError := finalizeStreamResult(
-			"codebuddy",
+			provider,
 			timeout,
 			runCtx.Err(),
 			writeErr,
@@ -365,11 +453,11 @@ func (b *codebuddyBackend) Execute(ctx context.Context, prompt string, opts Exec
 		// rejection phrases often land only on stderr (mirror Claude MUL-4966).
 		stderrTail := stderrBuf.Tail()
 		if finalError != "" {
-			finalError = withAgentStderr(finalError, "codebuddy", stderrTail)
+			finalError = withAgentStderr(finalError, provider, stderrTail)
 		}
 		// Context shutdown closes stdout itself; exclude that read error.
 		observation := streamProtocolObservation{
-			provider:                   "codebuddy",
+			provider:                   provider,
 			cliVersion:                 b.cfg.CLIVersion,
 			model:                      opts.Model,
 			exitCode:                   streamProcessExitCode(exitErr),
@@ -387,15 +475,16 @@ func (b *codebuddyBackend) Execute(ctx context.Context, prompt string, opts Exec
 		}
 		logStreamProtocolObservation(b.cfg.Logger, observation)
 		if finalError != "" {
-			finalError = codebuddyFailureDiagnostic(finalError, observation, countedStdout.bytes, stderrBuf.TotalBytes())
+			finalError = codebuddyFailureDiagnostic(provider, finalError, observation, countedStdout.bytes, stderrBuf.TotalBytes())
 		}
 
-		b.cfg.Logger.Info("codebuddy finished", "pid", cmd.Process.Pid, "status", finalStatus, "duration", duration.Round(time.Millisecond).String())
+		b.cfg.Logger.Info("agent finished", "provider", provider, "pid", cmd.Process.Pid, "status", finalStatus, "duration", duration.Round(time.Millisecond).String())
 
 		resumeRejected := resumeWasRejected(opts.ResumeSessionID, sessionID, finalStatus == "failed", finalError, stderrTail)
 		reportedSessionID := resolveSessionID(opts.ResumeSessionID, sessionID, finalStatus == "failed", finalError, stderrTail)
 		if resumeRejected {
-			b.cfg.Logger.Info("codebuddy resume was rejected; dropping session id and signalling fresh-session retry",
+			b.cfg.Logger.Info("agent resume was rejected; dropping session id and signalling fresh-session retry",
+				"provider", provider,
 				"requested_resume", opts.ResumeSessionID,
 				"emitted_session", sessionID,
 			)

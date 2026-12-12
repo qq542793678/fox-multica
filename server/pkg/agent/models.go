@@ -312,6 +312,12 @@ func ListModels(ctx context.Context, providerType string, runtimeCmd Command) (C
 		return cachedDiscoveryWithContext(ctx, discoveryCacheKey(providerType, runtimeCmd), func(callCtx context.Context) (Catalog, error) {
 			return discoverCodebuddyModels(callCtx, runtimeCmd)
 		})
+	case "workbuddy":
+		// WorkBuddy's bundled lite CLI cannot serve a second ACP session (its
+		// --acp path is the desktop app's own channel), so the catalog observed
+		// from the app is static and pinned by the runtime version gate. Marked
+		// Fallback so it is never cached as an authoritative discovery result.
+		return Catalog{Models: workBuddyStaticModels(), Fallback: true}, nil
 	case "amp":
 		// Amp selects its own models; manual IDs select native modes.
 		return Catalog{Models: []Model{}}, nil
