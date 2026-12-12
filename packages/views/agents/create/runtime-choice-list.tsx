@@ -49,6 +49,12 @@ export function qoderChoiceState(
 
 const QODER_NAME = "Qoder Cloud Agents";
 
+/**
+ * WorkBuddy runs on the desktop app's sign-in and membership credits, so the
+ * row carries a one-line note instead of hiding that constraint in docs.
+ */
+const WORKBUDDY_PROVIDER = "workbuddy";
+
 const COMING_SOON = [
   { provider: "cursor", name: "Cursor Cloud Agents", vendor: "Cursor" },
   { provider: "claude", name: "Claude Managed Agents", vendor: "Anthropic" },
@@ -157,6 +163,10 @@ function HarnessRow({
 }) {
   const { t } = useT("agents");
   const online = option.runtime.status === "online";
+  const note =
+    option.runtime.provider === WORKBUDDY_PROVIDER
+      ? t(($) => $.creation_studio.runtime_step.workbuddy_hint)
+      : null;
   return (
     <button
       type="button"
@@ -179,8 +189,13 @@ function HarnessRow({
           className={cn("size-4", !online && "opacity-50")}
         />
       </Tile>
-      <span className={cn("min-w-0 truncate text-body", selected && "font-medium")}>
-        <Highlight text={option.label} query={query} />
+      <span className="min-w-0">
+        <span className={cn("block truncate text-body", selected && "font-medium")}>
+          <Highlight text={option.label} query={query} />
+        </span>
+        {note ? (
+          <span className="block truncate text-caption text-muted-foreground">{note}</span>
+        ) : null}
       </span>
       {option.custom ? (
         <Badge>{t(($) => $.creation_studio.runtime_step.custom_badge)}</Badge>

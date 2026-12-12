@@ -1022,7 +1022,8 @@
       "cancel": "キャンセル",
       "next": "次へ",
       "remote_empty_hint": "サーバーやトンネル接続したコンピューターをつなぐと、そのランタイムをエージェントから使えます。",
-      "cloud_coming_soon_hint": "Qoder、Codex、Claude Code などのクラウドエージェントは近日公開です。"
+      "cloud_coming_soon_hint": "Qoder、Codex、Claude Code などのクラウドエージェントは近日公開です。",
+      "workbuddy_hint": "WorkBuddy デスクトップのサインインとメンバーシップクレジットを使用します。中国版のみで、デスクトップのオフィス機能は含まれません。"
     }
   },
   "intro": {

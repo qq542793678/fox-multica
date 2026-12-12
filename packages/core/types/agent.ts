@@ -121,6 +121,7 @@ export type AgentRuntime = RuntimeDevice;
 export const RUNTIME_PROFILE_PROTOCOL_FAMILIES = [
   "claude",
   "codebuddy",
+  "workbuddy",
   "codex",
   "copilot",
   "opencode",

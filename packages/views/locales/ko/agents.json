@@ -1022,7 +1022,8 @@
       "cancel": "취소",
       "next": "다음",
       "remote_empty_hint": "서버나 터널로 연결한 컴퓨터를 연결하면 해당 런타임을 에이전트에서 사용할 수 있습니다.",
-      "cloud_coming_soon_hint": "Qoder, Codex, Claude Code 등 클라우드 에이전트가 곧 제공됩니다."
+      "cloud_coming_soon_hint": "Qoder, Codex, Claude Code 등 클라우드 에이전트가 곧 제공됩니다.",
+      "workbuddy_hint": "WorkBuddy 데스크톱 로그인과 멤버십 크레딧을 사용합니다. 중국판 전용이며 데스크톱 오피스 기능은 포함되지 않습니다."
     }
   },
   "intro": {

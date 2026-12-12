@@ -421,7 +421,8 @@
       "cancel": "Cancelar",
       "next": "Avançar",
       "remote_empty_hint": "Conecte um servidor ou um computador via túnel para disponibilizar os runtimes aos agentes.",
-      "cloud_coming_soon_hint": "Qoder, Codex, Claude Code e outros agentes na nuvem chegam em breve."
+      "cloud_coming_soon_hint": "Qoder, Codex, Claude Code e outros agentes na nuvem chegam em breve.",
+      "workbuddy_hint": "Usa o login do WorkBuddy para desktop e os créditos da assinatura. Somente versão da China; não inclui os recursos de escritório do desktop."
     }
   },
   "create_dialog": {
