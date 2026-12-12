@@ -563,9 +563,13 @@ const log = function () {
 };
 
 // The CLI creates the credential bootstrap socket, so an explicit chmod after
-// connect would leave it group/world-readable for the whole handshake. Strip
-// group and other (and execute, which a socket does not need) at creation
-// time; files and run directories created by the CLI inherit a private mode.
+// connect would leave it group/world-readable for the whole handshake. Create
+// both sockets under owner-only umask instead, and restore the daemon's umask
+// as soon as the bootstrap frame is written: the CLI has its credentials by
+// then and every task tool runs with normal file permissions. A process-wide
+// umask that outlived the handshake made mkdir in a task create 0700
+// directories the CLI could not traverse and write into.
+const initialUmask = process.umask();
 process.umask(0o177);
 
 const appRoot = path.resolve(path.dirname(process.execPath), '..');
@@ -628,7 +632,10 @@ const readyServer = net.createServer(function (sock) {
 });
 readyServer.on('error', function (e) { log('ready socket error:', e.message); });
 readyServer.listen(readySock, function () {
-  try { fs.chmodSync(readySock, 0o600); } catch (e) {}
+  try {
+    log('ready.sock created mode=0' + (fs.statSync(readySock).mode & 0o777).toString(8));
+    fs.chmodSync(readySock, 0o600);
+  } catch (e) {}
 });
 readyServer.unref();
 
@@ -645,31 +652,38 @@ function connectBootstrap() {
   c.once('connect', function () {
     connected = true;
     clearTimeout(bootWatchdog);
-    // The CLI creates this socket; lock it down to the owner before the key
-    // goes through it. Its lifetime spans only the handshake, so this is also
-    // where the effective mode is measured for the run log.
+    // The CLI creates this socket; measure it before any chmod so the run log
+    // proves the mode it was created with, then lock it down to the owner.
     try {
+      log('bootstrap.sock created mode=0' + (fs.statSync(bootSock).mode & 0o777).toString(8));
       fs.chmodSync(bootSock, 0o600);
       log('bootstrap.sock mode=0' + (fs.statSync(bootSock).mode & 0o777).toString(8));
     } catch (e) {
       log('bootstrap.sock chmod failed:', e.message);
     }
-    c.write(JSON.stringify({
-      version: 1,
-      sessionId: sessionId,
-      token: token,
-      pid: process.pid,
-      bootstrap: {
+    try {
+      c.write(JSON.stringify({
         version: 1,
-        policy: 'fields',
-        symmetricKey: { keyId: keyId, keyBase64: keyBase64 },
-        asymmetricUnavailable: 'missing-key',
-      },
-    }) + '\n');
-    // Drop the Buffer copy as soon as the frame is queued. The base64 text
-    // only ever exists in this process's memory, and nothing is written to
-    // disk or to the log.
-    protectorKey.fill(0);
+        sessionId: sessionId,
+        token: token,
+        pid: process.pid,
+        bootstrap: {
+          version: 1,
+          policy: 'fields',
+          symmetricKey: { keyId: keyId, keyBase64: keyBase64 },
+          asymmetricUnavailable: 'missing-key',
+        },
+      }) + '\n');
+    } finally {
+      // The credential handshake is done; restore the umask before the CLI
+      // starts running task tools, so their mkdir/files keep normal modes.
+      process.umask(initialUmask);
+      log('umask restored before task tools: 0' + initialUmask.toString(8));
+      // Drop the Buffer copy as soon as the frame is queued. The base64 text
+      // only ever exists in this process's memory, and nothing is written to
+      // disk or to the log.
+      protectorKey.fill(0);
+    }
   });
   c.on('data', function () { c.end(); });
   c.on('error', function () {

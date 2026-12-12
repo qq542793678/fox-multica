@@ -3,6 +3,7 @@ package agent
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"io"
 	"log/slog"
@@ -316,6 +317,14 @@ func (b *codebuddyBackend) Execute(ctx context.Context, prompt string, opts Exec
 		assistantEventCount := 0
 		toolUseCount := 0
 		unreadableAssistantCount := 0
+		// A whitelisted provider (WorkBuddy) proves its tool surface before the
+		// task does any work: the init event's advertised set must match the
+		// whitelist exactly, and every tool_use is checked against it. Any
+		// violation fails the run instead of letting an unlisted tool (plugin
+		// payments, colleague messaging) execute.
+		allowedTools := toolNameSet(b.toolWhitelist)
+		toolListValidated := false
+		toolPolicyErr := ""
 
 		// Close stdout when the context is cancelled so scanner.Scan() unblocks.
 		go func() {
@@ -349,6 +358,20 @@ func (b *codebuddyBackend) Execute(ctx context.Context, prompt string, opts Exec
 				if !turn.understood {
 					unreadableAssistantCount++
 				}
+				if allowedTools != nil && toolPolicyErr == "" {
+					if !toolListValidated {
+						toolPolicyErr = provider + " emitted a tool_use before advertising its tool list"
+						cancel()
+					} else {
+						for _, name := range turn.tools {
+							if !toolAllowed(allowedTools, name) {
+								toolPolicyErr = fmt.Sprintf("%s executed a tool outside the runtime whitelist: %s", provider, name)
+								cancel()
+								break
+							}
+						}
+					}
+				}
 				lastAssistantText = turn.resolveFallback(lastAssistantText)
 			case "user":
 				sawStartedEvent = true
@@ -366,6 +389,20 @@ func (b *codebuddyBackend) Execute(ctx context.Context, prompt string, opts Exec
 				if codebuddySystemIsBackgroundTask(msg.Subtype) {
 					sawBackgroundTask = true
 				}
+				// The init event carries the catalog the CLI will expose. Its
+				// subtype has been seen both as "init" and empty, so key off
+				// the event that names tools (or the explicit init subtype) and
+				// fail closed when that event brings no list. Validate before
+				// the run can act, including on a resume turn.
+				if allowedTools != nil && toolPolicyErr == "" && !toolListValidated &&
+					(msg.Subtype == "init" || len(msg.Tools) > 0) {
+					if err := validateToolSet(msg.Tools, b.toolWhitelist); err != nil {
+						toolPolicyErr = fmt.Sprintf("%s tool policy rejected the advertised tool list: %v", provider, err)
+						cancel()
+					} else {
+						toolListValidated = true
+					}
+				}
 				trySend(msgCh, Message{Type: MessageStatus, Status: "running", SessionID: sessionID})
 			case "result":
 				sawResult = true
@@ -380,6 +417,9 @@ func (b *codebuddyBackend) Execute(ctx context.Context, prompt string, opts Exec
 					usage = resultUsage
 				}
 				closeStdin()
+				if allowedTools != nil && !toolListValidated && toolPolicyErr == "" {
+					toolPolicyErr = provider + " stream ended without an init tool list"
+				}
 			case "error":
 				// Startup failures can leave CodeBuddy alive and silent (issue
 				// #9200). Once a run has emitted system/assistant activity, the
@@ -457,6 +497,14 @@ func (b *codebuddyBackend) Execute(ctx context.Context, prompt string, opts Exec
 			finalStatus = "failed"
 			finalOutput = ""
 			finalError = topLevelError
+		}
+		// A tool-policy violation is our own terminal verdict, so it outranks
+		// the cancellation it caused and any partial output the model managed
+		// to emit before the run was stopped.
+		if toolPolicyErr != "" {
+			finalStatus = "failed"
+			finalOutput = ""
+			finalError = toolPolicyErr
 		}
 
 		// cmd.Wait() has returned — stderrBuf.Tail() is complete. Resume
@@ -561,6 +609,7 @@ func (b *codebuddyBackend) handleAssistant(msg codebuddySDKMessage, ch chan<- Me
 			}
 		case "tool_use":
 			toolUseCount++
+			turn.tools = append(turn.tools, block.Name)
 			var input map[string]any
 			if block.Input != nil {
 				_ = json.Unmarshal(block.Input, &input)
@@ -707,8 +756,68 @@ func buildCodebuddyEnv(extra map[string]string) []string {
 	)
 }
 
-// codebuddySystemIsBackgroundTask reports CodeBuddy's real background-task
-// system subtypes (not Claude's async_launched tool_result).
+// toolNameSet builds the lookup a run uses for per-tool policy checks.
+func toolNameSet(names []string) map[string]struct{} {
+	if len(names) == 0 {
+		return nil
+	}
+	set := make(map[string]struct{}, len(names))
+	for _, name := range names {
+		set[name] = struct{}{}
+	}
+	return set
+}
+
+// toolAllowed reports whether one tool_use is inside the provider whitelist.
+func toolAllowed(allowed map[string]struct{}, name string) bool {
+	_, ok := allowed[name]
+	return ok
+}
+
+// validateToolSet compares the tool names a run advertised in its init event
+// with the provider's whitelist. The match must be exact: an unknown name means
+// a plugin surface leaked into the catalog, a missing name means the run cannot
+// do work the whitelist promises, a duplicate makes the advertised set
+// ambiguous, and an empty list means the CLI did not tell us what it can run.
+func validateToolSet(actual, allowed []string) error {
+	if len(actual) == 0 {
+		return errors.New("the run advertised an empty tool list")
+	}
+	allowedSet := toolNameSet(allowed)
+	seen := make(map[string]struct{}, len(actual))
+	var unknown, duplicates []string
+	for _, name := range actual {
+		if _, dup := seen[name]; dup {
+			duplicates = append(duplicates, name)
+			continue
+		}
+		seen[name] = struct{}{}
+		if _, ok := allowedSet[name]; !ok {
+			unknown = append(unknown, name)
+		}
+	}
+	var missing []string
+	for _, name := range allowed {
+		if _, ok := seen[name]; !ok {
+			missing = append(missing, name)
+		}
+	}
+	if len(unknown) == 0 && len(duplicates) == 0 && len(missing) == 0 {
+		return nil
+	}
+	parts := make([]string, 0, 3)
+	if len(unknown) > 0 {
+		parts = append(parts, "unknown=["+strings.Join(unknown, ",")+"]")
+	}
+	if len(duplicates) > 0 {
+		parts = append(parts, "duplicates=["+strings.Join(duplicates, ",")+"]")
+	}
+	if len(missing) > 0 {
+		parts = append(parts, "missing=["+strings.Join(missing, ",")+"]")
+	}
+	return errors.New("tool list mismatch: " + strings.Join(parts, " "))
+}
+
 func codebuddySystemIsBackgroundTask(subtype string) bool {
 	switch strings.TrimSpace(subtype) {
 	case "task_started", "task_progress", "task_updated", "task_notification":
@@ -727,6 +836,10 @@ type codebuddySDKMessage struct {
 	SessionID       string          `json:"session_id,omitempty"`
 	Model           string          `json:"model,omitempty"`
 	ParentToolUseID string          `json:"parent_tool_use_id,omitempty"`
+
+	// Tools is the tool catalog the CLI advertises in its init system event.
+	// WorkBuddy compares it against its whitelist before any tool runs.
+	Tools []string `json:"tools,omitempty"`
 
 	// Top-level error events can be fatal during startup or recoverable once
 	// the run has begun; the message is inline rather than in a result event.

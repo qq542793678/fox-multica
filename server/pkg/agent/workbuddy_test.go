@@ -189,6 +189,92 @@ func TestWorkBuddyToolWhitelistExcludesPluginSurface(t *testing.T) {
 	}
 }
 
+func TestValidateToolSetRequiresExactWhitelist(t *testing.T) {
+	allowed := []string{"Bash", "Read", "Write"}
+	tests := []struct {
+		name    string
+		actual  []string
+		wantErr string
+	}{
+		{name: "exact set in another order", actual: []string{"Write", "Bash", "Read"}},
+		{name: "unknown plugin tool", actual: []string{"Bash", "Read", "Write", "MessageColleague"}, wantErr: "unknown=[MessageColleague]"},
+		{name: "missing tool", actual: []string{"Bash", "Read"}, wantErr: "missing=[Write]"},
+		{name: "duplicate tool", actual: []string{"Bash", "Read", "Write", "Bash"}, wantErr: "duplicates=[Bash]"},
+		{name: "empty list", actual: nil, wantErr: "empty tool list"},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			err := validateToolSet(tt.actual, allowed)
+			if tt.wantErr == "" {
+				if err != nil {
+					t.Fatalf("validateToolSet(%v) = %v", tt.actual, err)
+				}
+				return
+			}
+			if err == nil || !strings.Contains(err.Error(), tt.wantErr) {
+				t.Fatalf("validateToolSet(%v) = %v, want %q", tt.actual, err, tt.wantErr)
+			}
+		})
+	}
+}
+
+func TestCodebuddyInitEventCarriesToolNames(t *testing.T) {
+	line := `{"type":"system","subtype":"","session_id":"s","tools":["Bash","Read"]}`
+	var msg codebuddySDKMessage
+	if err := json.Unmarshal([]byte(line), &msg); err != nil {
+		t.Fatalf("unmarshal init event: %v", err)
+	}
+	if len(msg.Tools) != 2 || msg.Tools[0] != "Bash" || msg.Tools[1] != "Read" {
+		t.Fatalf("init tools = %v", msg.Tools)
+	}
+}
+
+func TestToolAllowedUsesWhitelistSet(t *testing.T) {
+	allowed := toolNameSet([]string{"Bash", "Read"})
+	if !toolAllowed(allowed, "Bash") {
+		t.Fatal("whitelisted tool was rejected")
+	}
+	if toolAllowed(allowed, "MessageColleague") {
+		t.Fatal("plugin tool passed the per-tool-use check")
+	}
+	if toolAllowed(nil, "Bash") {
+		t.Fatal("an empty whitelist accepted a tool")
+	}
+}
+
+// TestWorkBuddyHostScopesSocketUmask is the regression for a process-wide
+// private umask leaking into task tools: subprocess mkdir inherited it and
+// created directories the CLI could not traverse. The host may tighten the
+// umask only while the IPC sockets are created, and must restore it before the
+// CLI starts task work.
+func TestWorkBuddyHostScopesSocketUmask(t *testing.T) {
+	host := workBuddyHostScript
+	for _, want := range []string{
+		"const initialUmask = process.umask();",
+		"process.umask(0o177);",
+		"process.umask(initialUmask);",
+		"ready.sock created mode=",
+		"bootstrap.sock created mode=",
+		"umask restored before task tools",
+	} {
+		if !strings.Contains(host, want) {
+			t.Errorf("host script is missing %q", want)
+		}
+	}
+	if strings.Count(host, "process.umask(0o177)") != 1 {
+		t.Fatalf("host script tightens the umask in %d places; it must be one scoped layer", strings.Count(host, "process.umask(0o177)"))
+	}
+	if strings.Count(host, "process.umask(initialUmask)") != 1 {
+		t.Fatalf("host script restores the umask %d times", strings.Count(host, "process.umask(initialUmask)"))
+	}
+	// The restore must sit in the bootstrap handshake, not after the CLI has
+	// had a chance to start a task: the connect handler is the only place the
+	// key is written.
+	if strings.Index(host, "process.umask(initialUmask)") > strings.Index(host, "protectorKey.fill(0)") {
+		t.Fatal("umask restore comes after the key wipe, outside the handshake path")
+	}
+}
+
 func TestWorkBuddyStaticModels(t *testing.T) {
 	models := workBuddyStaticModels()
 	seen := map[string]bool{}
