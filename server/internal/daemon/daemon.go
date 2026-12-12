@@ -2579,6 +2579,21 @@ const dshIncompatibleProfileReason = "the Multica runtime profile answers with a
 // looking in the wrong place.
 const dshProbeFailedReason = "the DSH runtime profile probe returned no usable answer"
 
+// probeWorkBuddyRuntimeVersion runs WorkBuddy's install gate and returns the
+// bundled CLI version. The generic Electron `--version` would report the
+// Chromium version instead, so this provider bypasses detectAgentVersion.
+func probeWorkBuddyRuntimeVersion(ctx context.Context, electronPath string) (string, error) {
+	install, err := agent.WorkBuddyInstallFromElectron(electronPath)
+	if err != nil {
+		return "", err
+	}
+	probe, err := agent.ValidateWorkBuddyRuntime(ctx, install)
+	if err != nil {
+		return "", err
+	}
+	return probe.CLIVersion, nil
+}
+
 // runtimeVerdict is one provider's confirmed verdict: the human reason that
 // goes to /health and the daemon log, plus — when the cause is one the user has
 // to act on — the structured record the server stores on the runtime row.
@@ -2734,8 +2749,31 @@ probeLoop:
 				"name", name, "version", heal.rejected.Detected, "error", heal.rejected.Error())
 			return builtinProbeResult{version: heal.rejected.Detected, reason: heal.rejected.Error(), verdict: builtinProbeBelowMinimum}
 		}
-		version, err := detectAgentVersion(ctx, agent.Command{Path: resolved.Path}.ForVersionProbe(name))
+		var version string
+		var err error
+		if name == "workbuddy" {
+			// The version that matters is the bundled CLI's, and reading it
+			// requires the Electron host. ValidateWorkBuddyRuntime also checks
+			// the app version, keyblob format and the storage binding, so a
+			// half-installed or future-format WorkBuddy never registers.
+			version, err = probeWorkBuddyRuntimeVersion(ctx, resolved.Path)
+		} else {
+			version, err = detectAgentVersion(ctx, agent.Command{Path: resolved.Path}.ForVersionProbe(name))
+		}
 		if err != nil {
+			// A probe can fail in two very different ways. "Could not read a
+			// version" is transient — retry and otherwise leave whatever is
+			// registered alone. A typed version rejection parsed the version
+			// and confirmed the binary is unsupported (the WorkBuddy app or
+			// bundled CLI is older than this build drives); retrying cannot
+			// change that, and keeping an already-registered runtime online
+			// would hand it work it has proven it cannot serve. Classify
+			// before the retry loop so a confirmed verdict never spends its
+			// budget pretending to be a hiccup.
+			if rejected, confirmed := agent.ConfirmedVersionRejection(err); confirmed {
+				d.logger.Warn("skip registering runtime: version too old", "name", name, "version", rejected, "error", err)
+				return builtinProbeResult{version: rejected, reason: err.Error(), verdict: builtinProbeBelowMinimum}
+			}
 			lastErr = err
 			if time.Since(startedAt) >= runtimeVersionProbeRetryWindow {
 				break
@@ -7041,6 +7079,7 @@ var runtimeDisplayNameOverrides = map[string]string{
 	"museapp":    "Muse app",
 	"zcode":      "ZCode",
 	"zeroclaw":   "ZeroClaw",
+	"workbuddy":  "WorkBuddy",
 }
 
 func init() {

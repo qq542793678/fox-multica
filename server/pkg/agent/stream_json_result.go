@@ -16,6 +16,10 @@ import (
 type assistantTurn struct {
 	text     string
 	toolUses int
+	// tools lists the tool names this event invoked. The codebuddy backend
+	// uses it to enforce a provider whitelist; backends without a whitelist
+	// leave it nil.
+	tools []string
 	// understood is false when the event's message body failed to parse, or
 	// carried a content block type the backend does not handle. In both cases
 	// the backend cannot tell whether the model delivered its answer inside

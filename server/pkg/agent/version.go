@@ -22,6 +22,7 @@ var MinVersions = map[string]string{
 	"copilot":     "1.0.0",     // --output-format json envelope stable from 1.0.x
 	"grok":        "0.2.89",    // ACP + authenticate/session-load/set_model/MCP and --effort thinking flag
 	"qwen":        "0.20.0",    // stream-json protocol captured and verified against Qwen Code 0.20.0
+	"workbuddy":   "2.181.0",   // bundled CodeBuddy CLI protocol verified against WorkBuddy 5.12.3
 	"droid":       "1.8.0",     // native exec stream-json envelope verified against the official executable
 	"dim":         "0.3.10",    // cross-run session/load: per-process lock releases on graceful exit
 	"mcode":       "0.1.2",     // ACP v1 session/new, prompt, MCP capability forwarding
@@ -246,4 +247,21 @@ func CheckMinVersion(agentType, detectedVersion string) error {
 		return &BelowMinimumError{AgentType: agentType, Detected: detectedVersion, Minimum: minRaw}
 	}
 	return nil
+}
+
+// ConfirmedVersionRejection reports whether err is a version verdict that
+// parsed a version and confirmed it is unsupported, and returns the rejected
+// version. It returns false for errors that only mean a version could not be
+// read: only a confirmed verdict may take a live runtime offline, because a
+// transient probe failure must leave whatever is registered alone.
+func ConfirmedVersionRejection(err error) (string, bool) {
+	var below *BelowMinimumError
+	if errors.As(err, &below) {
+		return below.Detected, true
+	}
+	var app *WorkBuddyAppVersionBelowMinimumError
+	if errors.As(err, &app) {
+		return app.Detected, true
+	}
+	return "", false
 }

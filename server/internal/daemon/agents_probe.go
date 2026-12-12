@@ -265,6 +265,12 @@ var probeAgentCLIs = func() map[string]AgentEntry {
 	if e, ok := probe("MULTICA_CODEBUDDY_PATH", "codebuddy", "MULTICA_CODEBUDDY_MODEL"); ok {
 		agents["codebuddy"] = e
 	}
+	// WorkBuddy is a desktop app, not a PATH CLI. Discovery is limited to its
+	// default bundle locations; a missing or incomplete app stays invisible here
+	// and the install gate in probeBuiltinRuntime reports why when present.
+	if install, err := agent.DiscoverWorkBuddyInstall(); err == nil {
+		agents["workbuddy"] = AgentEntry{Path: install.ElectronPath}
+	}
 	// agy 1.0.6 added a `--model` flag (MUL-3125), so Antigravity now takes a
 	// model env like every other backend. MULTICA_ANTIGRAVITY_MODEL seeds the
 	// daemon-wide default; its value is the exact `agy models` display string
