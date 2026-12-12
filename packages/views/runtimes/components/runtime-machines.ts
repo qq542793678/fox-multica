@@ -114,8 +114,10 @@ export function buildRuntimeMachines(
     drafts.set(id, draft);
   }
 
+  const currentMachineId = pickCurrentMachineId(drafts, options);
+
   const machines = Array.from(drafts.values()).map((draft) =>
-    finalizeRuntimeMachine(draft, options),
+    finalizeRuntimeMachine(draft, options, draft.id === currentMachineId),
   );
 
   if (options.ensureLocalMachine && !machines.some((m) => m.isCurrent)) {
@@ -123,6 +125,62 @@ export function buildRuntimeMachines(
   }
 
   return machines.sort(compareRuntimeMachines);
+}
+
+function matchesLocalName(
+  value: string | null | undefined,
+  localMachineName: string | null | undefined,
+): boolean {
+  return (
+    !!value &&
+    !!localMachineName &&
+    value.toLowerCase() === localMachineName.toLowerCase()
+  );
+}
+
+function machineMatchesLocalName(
+  draft: RuntimeMachineDraft,
+  localMachineName: string | null | undefined,
+): boolean {
+  return (
+    matchesLocalName(draft.daemonId, localMachineName) ||
+    draft.runtimes.some((runtime) =>
+      matchesLocalName(runtimeDeviceName(runtime), localMachineName),
+    )
+  );
+}
+
+/**
+ * The machine that represents "this device". An exact daemon-id match always
+ * wins: two daemons can share a host name (for example a stale offline
+ * registration next to the live one), and only the id identifies the daemon
+ * whose runtimes this client can start. Without an exact match, consolidate by
+ * host name only when the viewer owns the runtimes and exactly one online
+ * instance carries that name — otherwise the choice is ambiguous, and guessing
+ * would silently bind the agent to a different device.
+ */
+function pickCurrentMachineId(
+  drafts: Map<string, RuntimeMachineDraft>,
+  options: RuntimeMachineOptions,
+): string | null {
+  const all = Array.from(drafts.values());
+  if (options.localDaemonId) {
+    const exact = all.find((draft) => draft.daemonId === options.localDaemonId);
+    if (exact) return exact.id;
+  }
+  if (!options.localMachineName || !options.currentUserId) return null;
+  const sameName = all.filter(
+    (draft) =>
+      draft.mode === "local" &&
+      draft.runtimes.some((runtime) => runtime.owner_id === options.currentUserId) &&
+      machineMatchesLocalName(draft, options.localMachineName),
+  );
+  const online = sameName.filter((draft) =>
+    draft.runtimes.some(
+      (runtime) => deriveRuntimeHealth(runtime, options.now) === "online",
+    ),
+  );
+  return online.length === 1 ? online[0]!.id : null;
 }
 
 function placeholderLocalMachine(
@@ -200,27 +258,13 @@ export function runtimeMachineCounts(machines: RuntimeMachine[]): {
 function finalizeRuntimeMachine(
   draft: RuntimeMachineDraft,
   options: RuntimeMachineOptions,
+  isCurrent: boolean,
 ): RuntimeMachine {
   const runtimes = draft.runtimes.toSorted((a, b) =>
     a.provider.localeCompare(b.provider),
   );
   const first = runtimes[0];
   const providerNames = Array.from(new Set(runtimes.map((r) => r.provider))).sort();
-  // Device-name consolidation is only safe for the current user's own
-  // local runtimes — the list spans the whole workspace, so a host-name
-  // match alone could claim another member's identically-named machine.
-  const ownsLocalRuntime =
-    !!options.currentUserId &&
-    runtimes.some((r) => r.owner_id === options.currentUserId);
-  const matchesLocalName = (value: string | null | undefined): boolean =>
-    !!value && value.toLowerCase() === options.localMachineName?.toLowerCase();
-  const isCurrent =
-    (!!options.localDaemonId && draft.daemonId === options.localDaemonId) ||
-    (draft.mode === "local" &&
-      !!options.localMachineName &&
-      ownsLocalRuntime &&
-      (matchesLocalName(draft.daemonId) ||
-        runtimes.some((r) => matchesLocalName(runtimeDeviceName(r)))));
   const title = machineTitle(runtimes, {
     isCurrent,
     localMachineName: options.localMachineName,

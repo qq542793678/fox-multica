@@ -81,12 +81,19 @@ export function buildRuntimeChoiceGroups(
       isRuntimeUsableForUser(runtime, currentUserId),
     );
     if (machine.section === "local") {
-      local = {
+      const option = {
         machine,
         harnesses: usable
           .map((runtime) => harnessOption(runtime, machine.title))
           .sort(byLabel),
       };
+      // Only one machine is "this device". If a caller ever hands us two
+      // local sections (e.g. legacy input where a stale same-name registration
+      // was also flagged current), keep the first — machines are sorted with
+      // the online one first — and leave the rest visible as remotes instead
+      // of letting the later entry overwrite the usable one.
+      if (local === null) local = option;
+      else if (option.harnesses.length > 0) remotes.push(option);
       continue;
     }
     if (machine.section === "cloud") {

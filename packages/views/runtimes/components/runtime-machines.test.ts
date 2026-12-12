@@ -332,6 +332,118 @@ describe("runtime machine grouping", () => {
     });
   });
 
+  it("keeps the exact daemon-id match local when a same-name stale machine exists", () => {
+    // FOX-63: a stale offline registration and the live daemon share a host
+    // name. Only the daemon id identifies the machine this client can start;
+    // the stale one must stay visible as a remote instead of outranking it.
+    const online = makeRuntime({
+      id: "wb-online",
+      daemon_id: "device-online",
+      provider: "workbuddy",
+      name: "WorkBuddy (qa-mac)",
+      device_info: "qa-mac",
+    });
+    const offline = makeRuntime({
+      id: "wb-offline",
+      daemon_id: "device-offline",
+      provider: "workbuddy",
+      name: "WorkBuddy (qa-mac)",
+      device_info: "qa-mac",
+      status: "offline",
+      last_seen_at: new Date(NOW - 86_400_000).toISOString(),
+    });
+
+    for (const rows of [
+      [online, offline],
+      [offline, online],
+    ]) {
+      const machines = buildRuntimeMachines(rows, {
+        now: NOW,
+        localDaemonId: "device-online",
+        localMachineName: "qa-mac",
+        currentUserId: "user-1",
+        ensureLocalMachine: true,
+      });
+
+      expect(machines).toHaveLength(2);
+      const locals = machines.filter((machine) => machine.section === "local");
+      expect(locals).toHaveLength(1);
+      expect(locals[0]).toMatchObject({
+        daemonId: "device-online",
+        isCurrent: true,
+      });
+      expect(machines.find((machine) => machine.daemonId === "device-offline")).toMatchObject({
+        section: "remote",
+        isCurrent: false,
+      });
+    }
+  });
+
+  it("falls back to the unique online same-name machine when no daemon id matches", () => {
+    // The desktop daemon was replaced, so localDaemonId matches nothing, but
+    // exactly one online machine carries this user's host name.
+    const online = makeRuntime({
+      id: "wb-online",
+      daemon_id: "device-online",
+      provider: "workbuddy",
+      name: "WorkBuddy (qa-mac)",
+      device_info: "qa-mac",
+    });
+    const offline = makeRuntime({
+      id: "wb-offline",
+      daemon_id: "device-offline",
+      provider: "workbuddy",
+      name: "WorkBuddy (qa-mac)",
+      device_info: "qa-mac",
+      status: "offline",
+      last_seen_at: new Date(NOW - 86_400_000).toISOString(),
+    });
+
+    const machines = buildRuntimeMachines([offline, online], {
+      now: NOW,
+      localDaemonId: "device-replaced",
+      localMachineName: "qa-mac",
+      currentUserId: "user-1",
+      ensureLocalMachine: true,
+    });
+
+    expect(machines).toHaveLength(2);
+    expect(machines.find((machine) => machine.isCurrent)).toMatchObject({
+      daemonId: "device-online",
+      section: "local",
+    });
+    expect(machines.find((machine) => machine.daemonId === "device-offline")).toMatchObject({
+      section: "remote",
+    });
+  });
+
+  it("does not guess between two online same-name machines", () => {
+    const first = makeRuntime({
+      id: "wb-a",
+      daemon_id: "device-a",
+      provider: "workbuddy",
+      name: "WorkBuddy (qa-mac)",
+      device_info: "qa-mac",
+    });
+    const second = makeRuntime({
+      id: "wb-b",
+      daemon_id: "device-b",
+      provider: "workbuddy",
+      name: "WorkBuddy (qa-mac)",
+      device_info: "qa-mac",
+    });
+
+    const machines = buildRuntimeMachines([first, second], {
+      now: NOW,
+      localDaemonId: "device-replaced",
+      localMachineName: "qa-mac",
+      currentUserId: "user-1",
+    });
+
+    expect(machines.some((machine) => machine.isCurrent)).toBe(false);
+    expect(machines.every((machine) => machine.section === "remote")).toBe(true);
+  });
+
   it("does not claim another user's identically-named machine as current", () => {
     // Same host name, but the runtime belongs to a different user. Device-name
     // consolidation must NOT fire, so it stays remote and the placeholder for
