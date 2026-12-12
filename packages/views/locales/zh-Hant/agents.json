@@ -405,7 +405,8 @@
       "cancel": "取消",
       "next": "下一步",
       "remote_empty_hint": "連接一臺伺服器或支援隧道的遠端電腦後，它的執行環境可以給智慧體使用。",
-      "cloud_coming_soon_hint": "Qoder、Codex、Claude Code 等雲端 Agent 即將推出"
+      "cloud_coming_soon_hint": "Qoder、Codex、Claude Code 等雲端 Agent 即將推出",
+      "workbuddy_hint": "使用 WorkBuddy 桌面登入態與會員點數，僅國內版，不含桌面辦公 skill"
     }
   },
   "create_dialog": {

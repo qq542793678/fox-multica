@@ -5,6 +5,7 @@ import qwenLogo from "./qwen-logo.svg";
 import reasonixLogo from "./reasonix-logo.svg";
 import dimLogo from "./dim-logo.png";
 import museappLogo from "./museapp-logo.svg";
+import workbuddyLogo from "./workbuddy-logo.svg";
 
 // Next.js exposes static imports as objects while Vite exposes URL strings.
 // Normalize both shapes here so shared provider logos work in web and desktop.
@@ -65,6 +66,16 @@ function CodeBuddyLogo({ className }: { className: string }) {
       </defs>
     </svg>
   );
+}
+
+// WorkBuddy (Tencent) — official mark from the domestic WorkBuddy desktop site
+// (https://www.workbuddy.cn, linked as the app's favicon), copied verbatim.
+// Rendered through <img> like the other asset logos so the SVG's gradient and
+// clipPath ids cannot collide when several rows share a page.
+const workbuddyLogoSrc = staticAssetSrc(workbuddyLogo);
+
+function WorkBuddyLogo({ className }: { className: string }) {
+  return <img src={workbuddyLogoSrc} alt="" aria-hidden className={className} />;
 }
 
 // Codex (OpenAI) — official mark, sourced from Bootstrap Icons (bi-openai)
@@ -433,6 +444,8 @@ export function ProviderLogo({
       return <ClaudeLogo className={className} />;
     case "codebuddy":
       return <CodeBuddyLogo className={className} />;
+    case "workbuddy":
+      return <WorkBuddyLogo className={className} />;
     case "codex":
       return <CodexLogo className={className} />;
     case "opencode":

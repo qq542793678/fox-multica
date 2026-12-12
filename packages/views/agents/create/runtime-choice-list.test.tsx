@@ -214,6 +214,33 @@ describe("RuntimeChoiceList", () => {
     expect(screen.getAllByText("Coming soon").length).toBeGreaterThan(0);
   });
 
+  it("offers WorkBuddy with its mark and entry note", () => {
+    const workbuddyGroups = buildRuntimeChoiceGroups(
+      buildRuntimeMachines(
+        [
+          makeRuntime({
+            id: "local-workbuddy",
+            provider: "workbuddy",
+            name: "WorkBuddy (my-mac)",
+          }),
+        ],
+        { now: NOW, localDaemonId: "daemon-local", currentUserId: "me" },
+      ),
+      "me",
+    );
+    const props = mount({ local: workbuddyGroups.local });
+
+    const row = screen.getByRole("button", { name: /WorkBuddy/ });
+    expect(row).toBeEnabled();
+    expect(row.querySelector("img")).not.toBeNull();
+    expect(
+      screen.getByText(/desktop sign-in and membership credits/),
+    ).toBeInTheDocument();
+
+    fireEvent.click(row);
+    expect(props.onSelect).toHaveBeenCalledWith("local-workbuddy");
+  });
+
   it("says so when nothing matches the search", () => {
     mount({ query: "zzz" });
     expect(screen.getByText("Nothing matches “zzz”")).toBeInTheDocument();

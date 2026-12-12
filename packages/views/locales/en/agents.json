@@ -421,7 +421,8 @@
       "cancel": "Cancel",
       "next": "Next",
       "remote_empty_hint": "Connect a server or a tunneled computer and its runtimes become available to agents.",
-      "cloud_coming_soon_hint": "Qoder, Codex, Claude Code and other cloud agents are coming soon."
+      "cloud_coming_soon_hint": "Qoder, Codex, Claude Code and other cloud agents are coming soon.",
+      "workbuddy_hint": "Uses your WorkBuddy desktop sign-in and membership credits. China edition only; desktop office skills are excluded."
     }
   },
   "create_dialog": {
