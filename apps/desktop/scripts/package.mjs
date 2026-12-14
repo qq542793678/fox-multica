@@ -27,7 +27,7 @@
 // real `git describe` invocation against a throwaway repo.
 
 import { execFileSync, spawnSync } from "node:child_process";
-import { realpathSync, rmSync, statSync } from "node:fs";
+import { readFileSync, realpathSync, rmSync, statSync } from "node:fs";
 import { delimiter, dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -307,6 +307,25 @@ function formatTarget(target) {
   return `${PLATFORM_CONFIG[target.platform].label} ${target.arch}`;
 }
 
+/**
+ * 地灵灵 ships `publish: null` on purpose (no auto-update). Passing
+ * `-c.publish.channel=...` to electron-builder would turn that null into an
+ * object carrying only a channel, which fails config validation before any
+ * packaging starts. Only inject the per-architecture update channels when the
+ * config actually declares a publisher; upstream's GitHub feed still gets
+ * them because its `publish` is an object.
+ */
+export function isPublishConfigured(
+  configPath = resolve(desktopRoot, "electron-builder.yml"),
+) {
+  try {
+    const config = readFileSync(configPath, "utf8");
+    return !/^publish:\s*(?:null|~)\s*(?:#.*)?$/m.test(config);
+  } catch {
+    return true;
+  }
+}
+
 export function builderArgsForTarget(
   target,
   parsed,
@@ -315,6 +334,7 @@ export function builderArgsForTarget(
     disableMacNotarize = false,
     hostPlatform = process.platform,
     useScopedOutputDir = false,
+    publishEnabled = true,
   } = {},
 ) {
   const builderArgs = [];
@@ -347,10 +367,10 @@ export function builderArgsForTarget(
   // Windows and arm64 macOS feeds unchanged for installed clients, and route
   // the additional architectures to explicit channels. updater.ts pins the
   // matching channel at runtime.
-  if (target.platform === "win" && target.arch === "arm64") {
+  if (publishEnabled && target.platform === "win" && target.arch === "arm64") {
     builderArgs.push("-c.publish.channel=latest-arm64");
   }
-  if (target.platform === "mac" && target.arch === "x64") {
+  if (publishEnabled && target.platform === "mac" && target.arch === "x64") {
     builderArgs.push("-c.publish.channel=latest-x64");
   }
   return builderArgs;
@@ -473,10 +493,18 @@ function main() {
       },
     );
 
+    const publishEnabled = isPublishConfigured();
+    if (!publishEnabled) {
+      console.log(
+        "[package] electron-builder.yml has publish: null — skipping per-arch update channels",
+      );
+    }
+
     const builderArgs = builderArgsForTarget(target, parsed, version, {
       disableMacNotarize,
       hostPlatform: process.platform,
       useScopedOutputDir,
+      publishEnabled,
     });
 
     // Step 4: invoke electron-builder for the current target only.

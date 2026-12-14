@@ -1,5 +1,5 @@
 import { execFileSync } from "node:child_process";
-import { existsSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { delimiter, join, resolve } from "node:path";
 import { afterEach, describe, it, expect } from "vitest";
@@ -8,6 +8,7 @@ import {
   deriveVersion,
   DESCRIBE_ARGS,
   envWithLocalBins,
+  isPublishConfigured,
   normalizeGitVersion,
   parsePackageArgs,
   resolveBuildMatrix,
@@ -347,8 +348,45 @@ describe("builderArgsForTarget", () => {
     ]);
   });
 
-  it("keeps macOS arm64 on the existing latest-mac update channel", () => {
+  it("drops the macOS x64 channel when publish is disabled", () => {
     expect(
+      builderArgsForTarget(
+        { platform: "mac", arch: "x64" },
+        {
+          allPlatforms: false,
+          sharedArgs: ["--publish", "never"],
+          platformTargets: { mac: ["dmg"], win: [], linux: [] },
+          requestedPlatforms: ["mac"],
+          requestedArchs: ["x64"],
+        },
+        "1.2.3",
+        { hostPlatform: "darwin", useScopedOutputDir: false, publishEnabled: false },
+      ),
+    ).toEqual([
+      "-c.extraMetadata.version=1.2.3",
+      "--mac",
+      "dmg",
+      "--x64",
+      "--publish",
+      "never",
+    ]);
+  });
+
+  it("detects a null publisher config", () => {
+    const dir = mkdtempSync(join(tmpdir(), "package-config-"));
+    try {
+      const disabled = join(dir, "disabled.yml");
+      writeFileSync(disabled, "appId: cn.example\npublish: null\n");
+      expect(isPublishConfigured(disabled)).toBe(false);
+      const enabled = join(dir, "enabled.yml");
+      writeFileSync(enabled, "appId: cn.example\npublish:\n  provider: github\n");
+      expect(isPublishConfigured(enabled)).toBe(true);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  it("keeps macOS arm64 on the existing latest-mac update channel", () => {    expect(
       builderArgsForTarget(
         { platform: "mac", arch: "arm64" },
         {
