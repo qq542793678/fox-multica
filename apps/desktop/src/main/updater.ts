@@ -223,7 +223,7 @@ function sendToLiveRenderer(
 }
 
 /**
- * 地灵灵 internal distribution: the upstream Multica auto-update feed is
+ * 天灵灵 internal distribution: the upstream Multica auto-update feed is
  * disabled. No metadata request is ever made, so an installed client can never
  * be upgraded into the upstream Multica build. The same IPC surface stays
  * registered so Settings and the update banner keep working and honestly
@@ -237,7 +237,7 @@ export function setupDisabledAutoUpdater(): AutoUpdaterController {
   const downloadState: UpdaterDownloadState = { status: "idle" };
   const checkForUpdates = async (): Promise<ManualUpdateCheckResult> => ({
     ok: false,
-    error: "自动更新不可用：当前为地灵灵内部构建，请从内部渠道获取新版本。",
+    error: "自动更新不可用：当前为天灵灵内部构建，请从内部渠道获取新版本。",
     reason: "unavailable",
   });
   ipcMain.handle(
@@ -273,7 +273,7 @@ export function setupDisabledAutoUpdater(): AutoUpdaterController {
     "updater:get-preferences",
     async (): Promise<UpdaterPreferences> => ({ automaticUpdates: false }),
   );
-  // Turning automatic updates on is a no-op until 地灵灵 ships its own feed.
+  // Turning automatic updates on is a no-op until 天灵灵 ships its own feed.
   ipcMain.handle(
     "updater:set-automatic-updates",
     async (): Promise<UpdaterPreferences> => ({ automaticUpdates: false }),

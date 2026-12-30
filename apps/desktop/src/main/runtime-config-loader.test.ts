@@ -11,7 +11,7 @@ vi.mock("electron", () => ({
 import { desktopConfigPath, loadRuntimeConfig } from "./runtime-config-loader";
 
 describe("desktopConfigPath", () => {
-  it("reads the 地灵灵 runtime config from ~/.dll/desktop.json", () => {
+  it("reads the 天灵灵 runtime config from ~/.dll/desktop.json", () => {
     expect(desktopConfigPath()).toBe(join(tmpdir(), ".dll", "desktop.json"));
   });
 });

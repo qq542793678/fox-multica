@@ -3,7 +3,7 @@ import { DragStrip } from "@multica/views/platform";
 import { MulticaIcon } from "@multica/ui/components/common/multica-icon";
 
 // Multica License Part I 1(b): the branding waiver requires the "Built on
-// Multica" attribution to stay visible in the 地灵灵 client. Rendered as a
+// Multica" attribution to stay visible in the 天灵灵 client. Rendered as a
 // constant rather than JSX text because it is a brand string, not UI copy that
 // goes through the translation catalogue.
 const BRAND_ATTRIBUTION = "本系统基于 Multica 开发 · Built on Multica";

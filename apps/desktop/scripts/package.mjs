@@ -308,7 +308,7 @@ function formatTarget(target) {
 }
 
 /**
- * 地灵灵 ships `publish: null` on purpose (no auto-update). Passing
+ * 天灵灵 ships `publish: null` on purpose (no auto-update). Passing
  * `-c.publish.channel=...` to electron-builder would turn that null into an
  * object carrying only a channel, which fails config validation before any
  * packaging starts. Only inject the per-architecture update channels when the

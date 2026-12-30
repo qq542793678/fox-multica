@@ -1,5 +1,5 @@
 appId: cn.bangbangtown.dll
-productName: 地灵灵
+productName: 天灵灵
 directories:
   buildResources: build
 files:
@@ -53,7 +53,7 @@ mac:
   entitlementsInherit: build/entitlements.mac.plist
   extendInfo:
     # Shown in the macOS prompt the first time voice input opens the mic.
-    NSMicrophoneUsageDescription: 地灵灵 uses the microphone for voice input when you dictate into chat or comments.
+    NSMicrophoneUsageDescription: 天灵灵 uses the microphone for voice input when you dictate into chat or comments.
   target:
     - dmg
     - zip
@@ -113,7 +113,7 @@ linux:
   # window prints `Multica` for both fields.
   desktop:
     entry:
-      StartupWMClass: 地灵灵
+      StartupWMClass: 天灵灵
   # Point at pre-rendered hicolor sizes. electron-builder *can* generate
   # 16/24/32/48/64/128/256/512 from a single build/icon.png, but the
   # auto-generation silently shipped only the 1024×1024 source in our
@@ -138,7 +138,7 @@ win:
   target:
     - nsis
   artifactName: dll-desktop-${version}-windows-${arch}.${ext}
-# Upstream auto-update is intentionally disabled for the internal 地灵灵 build:
+# Upstream auto-update is intentionally disabled for the internal 天灵灵 build:
 # electron-builder must not write an app-update.yml pointing at multica-ai.
 publish: null
 npmRebuild: false

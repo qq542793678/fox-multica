@@ -1390,7 +1390,7 @@ function startPrimaryInstance(): void {
       dispatchToMainRenderer(NEW_WINDOW_SHORTCUT_CHANNEL, null, source);
     };
 
-    // 地灵灵 internal build: the upstream Multica update feed is disabled.
+    // 天灵灵 internal build: the upstream Multica update feed is disabled.
     // Register the IPC surface so Settings/update UI stay functional and
     // report the feed as unavailable without contacting the upstream feed.
     const updaterController = setupDisabledAutoUpdater();

@@ -164,10 +164,10 @@ describe("installRendererRecoveryHandlers", () => {
 
     expect(showMessageBox).toHaveBeenCalledWith(
       expect.objectContaining({
-        title: "地灵灵 needs to reload",
+        title: "天灵灵 needs to reload",
         message: "The desktop window has been stuck for a few seconds.",
         detail: expect.stringContaining(
-          "Click Reload to refresh this window and keep using 地灵灵.",
+          "Click Reload to refresh this window and keep using 天灵灵.",
         ),
       }),
     );

@@ -11,7 +11,7 @@ describe("daemon quit dialog copy", () => {
     [{ runs: 0, environments: false }, "This device will stop accepting work."],
   ])("states one consequence when stopping with %o", (activity, detail) => {
     expect(quitConfirmationOptions("en-US", activity, true, "darwin")).toMatchObject({
-      message: "Quit 地灵灵?", detail, buttons: ["Cancel", "Quit"], defaultId: 0, cancelId: 0,
+      message: "Quit 天灵灵?", detail, buttons: ["Cancel", "Quit"], defaultId: 0, cancelId: 0,
     });
   });
 
@@ -20,7 +20,7 @@ describe("daemon quit dialog copy", () => {
       { runs: 0, environments: false }, { runs: 2, environments: true }, { runs: null, environments: null },
     ]) {
       expect(quitConfirmationOptions("en", activity, false).detail)
-        .toBe("地灵灵 will keep working in the background on this device.");
+        .toBe("天灵灵 will keep working in the background on this device.");
     }
   });
 
@@ -29,18 +29,18 @@ describe("daemon quit dialog copy", () => {
   });
 
   it.each([
-    ["zh-CN", "退出 地灵灵"],
-    ["zh-SG", "退出 地灵灵"],
-    ["zh-Hant", "結束 地灵灵"],
-    ["zh-TW", "結束 地灵灵"],
-    ["zh-HK", "結束 地灵灵"],
-    ["zh-MO", "結束 地灵灵"],
-    ["ja-JP", "地灵灵 を終了"],
-    ["ko-KR", "地灵灵 종료"],
-    ["fr-FR", "Quitter 地灵灵"],
-    ["es-ES", "Salir de 地灵灵"],
-    ["ru-RU", "Выйти из 地灵灵"],
-    ["", "Quit 地灵灵"],
+    ["zh-CN", "退出 天灵灵"],
+    ["zh-SG", "退出 天灵灵"],
+    ["zh-Hant", "結束 天灵灵"],
+    ["zh-TW", "結束 天灵灵"],
+    ["zh-HK", "結束 天灵灵"],
+    ["zh-MO", "結束 天灵灵"],
+    ["ja-JP", "天灵灵 を終了"],
+    ["ko-KR", "天灵灵 종료"],
+    ["fr-FR", "Quitter 天灵灵"],
+    ["es-ES", "Salir de 天灵灵"],
+    ["ru-RU", "Выйти из 天灵灵"],
+    ["", "Quit 天灵灵"],
   ])("resolves OS language %s using the native menu locale policy", (language, title) => {
     const options = quitConfirmationOptions(language, { runs: 3, environments: false }, true);
     expect(options.title).toBe(title);

@@ -1,9 +1,9 @@
 {
   "name": "@multica/desktop",
-  "productName": "地灵灵",
+  "productName": "天灵灵",
   "version": "0.19.0",
   "private": true,
-  "description": "地灵灵 Desktop — native desktop client for 地灵灵.",
+  "description": "天灵灵 Desktop — native desktop client for 天灵灵.",
   "homepage": "https://multica.ai",
   "repository": {
     "type": "git",

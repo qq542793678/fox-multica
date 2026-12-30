@@ -159,7 +159,7 @@ describe("setupDisabledAutoUpdater", () => {
     });
     await expect(invokeIpc("updater:check")).resolves.toEqual({
       ok: false,
-      error: "自动更新不可用：当前为地灵灵内部构建，请从内部渠道获取新版本。",
+      error: "自动更新不可用：当前为天灵灵内部构建，请从内部渠道获取新版本。",
       reason: "unavailable",
     });
   });

@@ -27,7 +27,7 @@ import { selectPlatformReleaseAssetName } from "./cli-release-asset";
 // version-pinned for the whole download.
 //
 // Never point this at the upstream multica-ai GitHub release — that would
-// install a Multica-branded CLI against the 地灵灵 server.
+// install a Multica-branded CLI against the 天灵灵 server.
 const CLI_INSTALL_BASE = "https://tianlingling.bangbangtown.cn/downloads/cli";
 
 interface CliReleasePaths {

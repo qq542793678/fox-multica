@@ -44,6 +44,12 @@ describe("desktop main entry", () => {
       ctx.mainAppLoaded = true;
       return {};
     });
+    vi.doMock("./user-data-migration", () => ({
+      migrateLegacyUserData: (legacyPath: string, targetPath: string) => {
+        ctx.calls.push(`migrate:${legacyPath}->${targetPath}`);
+        return "migrated";
+      },
+    }));
     ctx.calls = [];
     ctx.gotLock = true;
     ctx.isPackaged = true;
@@ -61,7 +67,9 @@ describe("desktop main entry", () => {
     await loadEntry();
 
     expect(ctx.calls).toEqual([
-      "setName:地灵灵",
+      "migrate:/fake/appData/地灵灵->/fake/appData/天灵灵",
+      "setName:天灵灵",
+      "setPath:userData:/fake/appData/天灵灵",
       "requestSingleInstanceLock",
       "quit",
     ]);
@@ -71,19 +79,24 @@ describe("desktop main entry", () => {
   it("loads the main app once it holds the single-instance lock", async () => {
     await loadEntry();
 
-    expect(ctx.calls).toEqual(["setName:地灵灵", "requestSingleInstanceLock"]);
+    expect(ctx.calls).toEqual([
+      "migrate:/fake/appData/地灵灵->/fake/appData/天灵灵",
+      "setName:天灵灵",
+      "setPath:userData:/fake/appData/天灵灵",
+      "requestSingleInstanceLock",
+    ]);
     expect(ctx.mainAppLoaded).toBe(true);
   });
 
-  it("isolates dev builds before taking the lock", async () => {
+  it("isolates dev builds before taking the lock without migrating", async () => {
     ctx.isPackaged = false;
     process.env.DESKTOP_APP_SUFFIX = "wt2";
 
     await loadEntry();
 
     expect(ctx.calls).toEqual([
-      "setName:地灵灵 Canary wt2",
-      "setPath:userData:/fake/appData/地灵灵 Canary wt2",
+      "setName:天灵灵 Canary wt2",
+      "setPath:userData:/fake/appData/天灵灵 Canary wt2",
       "requestSingleInstanceLock",
     ]);
     expect(ctx.mainAppLoaded).toBe(true);
